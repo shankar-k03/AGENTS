@@ -142,6 +142,7 @@ td{padding:13px 12px;border-bottom:1px solid #F0F0EB}
 }
 @media(max-width:450px){.metrics{grid-template-columns:1fr 1fr}.metric-value{font-size:22px}.card{padding:15px}}
 </style>
+<link rel="stylesheet" href="/theme.css">
 </head>
 <body>
 
@@ -1463,7 +1464,12 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(data.session){session=data.session;showApp();}
  sb.auth.onAuthStateChange((_event,newSession)=>{
   session=newSession;
-  if(newSession)showApp();
+  if(newSession){
+   showApp();
+  }else{
+   document.getElementById("app").style.display="none";
+   document.getElementById("loginScreen").style.display="grid";
+  }
  });
 })();
 
