@@ -675,6 +675,8 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.capture_importprofit_opening_stock()
+    FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.record_importprofit_sale(uuid, uuid, integer, numeric, timestamptz)
     FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.record_importprofit_purchase(uuid, uuid, integer, numeric, numeric, numeric, numeric, text, timestamptz)
