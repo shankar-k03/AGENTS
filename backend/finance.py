@@ -3,9 +3,12 @@ from decimal import Decimal, ROUND_CEILING, ROUND_HALF_UP
 
 def decimal_value(value):
     try:
-        return Decimal(str(value))
-    except Exception as error:
-        raise ValueError("Financial values must be valid numbers.") from error
+        result = Decimal(str(value))
+        if not result.is_finite():
+            raise ValueError("Financial values must be finite numbers.")
+        return result
+    except (ArithmeticError, TypeError, ValueError) as error:
+        raise ValueError("Financial values must be valid finite numbers.") from error
 
 
 def money(value):
