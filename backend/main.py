@@ -31,6 +31,10 @@ configured_origins = os.getenv("FRONTEND_ORIGINS", os.getenv("FRONTEND_ORIGIN", 
 allowed_origins = {
     "http://localhost:5500",
     "http://127.0.0.1:5500",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
 }
 allowed_origins.update(
     origin.strip().rstrip("/")
@@ -74,4 +78,3 @@ def health_check():
         "status": "healthy",
         "service": "ImportProfit AI API"
     }
-
