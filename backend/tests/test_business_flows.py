@@ -350,6 +350,14 @@ class BusinessFlowTests(unittest.TestCase):
         self.assertEqual(calculate_selling_price(75, 25)["recommended_selling_price"], 100)
         self.assertEqual(calculate_break_even(101, 20, 10)["break_even_units"], 11)
 
+    def test_finance_rejects_non_finite_values(self):
+        for invalid in (float("nan"), float("inf"), float("-inf"), "NaN", "Infinity"):
+            with self.subTest(value=invalid):
+                with self.assertRaises(ValueError):
+                    calculate_profit(invalid, 20, 1)
+                with self.assertRaises(ValueError):
+                    calculate_landed_cost(10, invalid, 0, 0, 0, 1)
+
     def test_authentication_and_user_scoped_product_reads(self):
         self.seed_product()
         self.db.tables["products"].append({"id": "other-product", "user_id": "user-b", "name": "Private"})
