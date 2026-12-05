@@ -407,6 +407,20 @@ class BusinessFlowTests(unittest.TestCase):
         approved = self.client.patch(f"/api/approvals/{request.json()['id']}", json={"status": "approved"})
         self.assertEqual(approved.json()["execution_status"], "succeeded")
 
+    def test_inventory_movement_history_is_scoped_and_filterable(self):
+        self.db.tables["inventory_movements"].extend([
+            {"id": "move-a", "user_id": self.user_id, "product_id": "product-1",
+             "movement_type": "sale", "quantity_delta": -2, "created_at": "2026-01-02T00:00:00+00:00"},
+            {"id": "move-b", "user_id": self.user_id, "product_id": "product-2",
+             "movement_type": "purchase", "quantity_delta": 5, "created_at": "2026-01-01T00:00:00+00:00"},
+            {"id": "move-private", "user_id": "user-b", "product_id": "product-1",
+             "movement_type": "adjustment", "quantity_delta": 99, "created_at": "2026-01-03T00:00:00+00:00"},
+        ])
+        response = self.client.get("/api/inventory/movements?product_id=product-1")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual([row["id"] for row in response.json()], ["move-a"])
+        self.assertEqual(self.client.get("/api/inventory/movements?limit=501").status_code, 422)
+
     def test_manual_stock_edit_is_recorded_in_inventory_ledger(self):
         self.seed_product(stock_quantity=8)
         response = self.client.put("/api/products/product-1", json={
