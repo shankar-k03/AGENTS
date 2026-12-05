@@ -16,8 +16,10 @@ logging.basicConfig(
 
 try:
     from .routes import router
+    from .database import set_request_access_token, reset_request_access_token
 except ImportError:
     from routes import router
+    from database import set_request_access_token, reset_request_access_token
 
 app = FastAPI(
     title="ImportProfit AI",
@@ -29,6 +31,10 @@ configured_origins = os.getenv("FRONTEND_ORIGINS", os.getenv("FRONTEND_ORIGIN", 
 allowed_origins = {
     "http://localhost:5500",
     "http://127.0.0.1:5500",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
 }
 allowed_origins.update(
     origin.strip().rstrip("/")
@@ -43,6 +49,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def bind_supabase_user_token(request, call_next):
+    """Forward each request JWT to PostgREST so database RLS runs as the user."""
+    authorization = request.headers.get("authorization", "")
+    access_token = authorization[7:].strip() if authorization.lower().startswith("bearer ") else None
+    context_token = set_request_access_token(access_token or None)
+    try:
+        return await call_next(request)
+    finally:
+        reset_request_access_token(context_token)
+
 
 app.include_router(router)
 
@@ -60,4 +78,3 @@ def health_check():
         "status": "healthy",
         "service": "ImportProfit AI API"
     }
-

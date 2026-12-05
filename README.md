@@ -21,7 +21,7 @@ ImportProfit AI is an existing HTML/JavaScript frontend served by Vite, a FastAP
    npm.cmd --prefix frontend run dev
    ```
 
-5. Open `http://127.0.0.1:5500`. The backend health endpoint is `http://127.0.0.1:8000/health`.
+5. Open `http://127.0.0.1:5500`. Vite serves `frontend/index.html` and its `frontend/theme.css` stylesheet. The backend health endpoint is `http://127.0.0.1:8000/health`.
 
 ## Tests
 
@@ -39,9 +39,9 @@ npm.cmd --prefix frontend test
 
 ## Database migration
 
-The application includes `supabase/migrations/202612040001_business_command_desk.sql`. Supplier contacts, product archives, idempotent sale and purchase requests, AI conversation history, approvals, notifications, automation records, and inventory movement tracking depend on its additive schema and RPC functions. Product archives require owner approval and keep historical records. The file has **not** been applied to the hosted database. Review it against the target project's current schema and policies, back up the database, then apply it through the approved Supabase migration workflow. Do not run it against production until the owner approves that external database change.
+ The application includes `supabase/migrations/202612040001_business_command_desk.sql`. Supplier contacts, product archives, idempotent sale and purchase requests, AI conversation history, approvals, notifications, automation records, and inventory movement tracking depend on its additive schema and RPC functions. Product archives require owner approval and keep historical records. **This migration has already been applied to the hosted Supabase project `AGENT`** and the resulting schema, RLS policies, and RPC function grants were verified on 5 December 2026. Do not reapply it manually to that project.
 
-The migration adds a user-scope policy but does not remove or rewrite existing policies. PostgreSQL policies can combine permissively, so review existing policies for broad access before enabling direct browser table access. The backend currently uses the service-role client and enforces user filters in API queries.
+All 17 public tables have RLS enabled and an owner-scoped policy. Authenticated API requests are verified through Supabase Auth; the request JWT is forwarded to PostgREST so database operations execute in the user's security context. The service-role client is reserved for trusted operations without a user request. Never expose the service-role key or NVIDIA API key to the browser.
 
 ## Environment variables
 

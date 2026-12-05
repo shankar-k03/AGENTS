@@ -251,19 +251,26 @@ class FakeRPC:
         if self.name == "record_importprofit_sale":
             if product["stock_quantity"] < quantity:
                 raise RuntimeError("Insufficient stock")
-            cost = Decimal(str(product.get("landed_cost_per_unit") or product.get("purchase_cost") or 0))
+            raw_cost = product.get("landed_cost_per_unit")
+            if raw_cost is None:
+                raw_cost = product.get("purchase_cost")
+            cost = Decimal(str(raw_cost)) if raw_cost is not None else None
             price = Decimal(str(args["p_unit_price"]))
             total = (price * quantity).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            profit = (total - cost * quantity).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            profit = ((total - cost * quantity).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+                      if cost is not None else None)
             sale = {
                 "id": str(uuid4()), "user_id": args["p_user_id"],
                 "product_id": product["id"], "quantity": quantity,
                 "unit_price": float(price), "total_amount": float(total),
-                "gross_profit": float(profit), "sale_date": args["p_sale_date"] or datetime.now(timezone.utc).isoformat(),
+                "unit_cost_snapshot": float(cost) if cost is not None else None,
+                "gross_profit": float(profit) if profit is not None else None,
+                "sale_date": args["p_sale_date"] or datetime.now(timezone.utc).isoformat(),
             }
             self.db.tables["sales"].append(sale)
             product["stock_quantity"] -= quantity
-            return Result({"id": sale["id"], "total_amount": float(total), "gross_profit": float(profit)})
+            return Result({"id": sale["id"], "total_amount": float(total),
+                           "unit_cost_snapshot": sale["unit_cost_snapshot"], "gross_profit": sale["gross_profit"]})
 
         if self.name == "record_importprofit_purchase":
             values = [Decimal(str(args.get(key) or 0)) for key in (
@@ -271,10 +278,13 @@ class FakeRPC:
             )]
             batch_cost = (sum(values) / quantity).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
             old_stock = int(product["stock_quantity"])
-            old_cost = Decimal(str(product.get("landed_cost_per_unit") or product.get("purchase_cost") or 0))
-            weighted = batch_cost if old_stock <= 0 else (
+            raw_old_cost = product.get("landed_cost_per_unit")
+            if raw_old_cost is None:
+                raw_old_cost = product.get("purchase_cost")
+            old_cost = Decimal(str(raw_old_cost)) if raw_old_cost is not None else None
+            weighted = (batch_cost if old_stock <= 0 else (
                 (old_cost * old_stock + batch_cost * quantity) / (old_stock + quantity)
-            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if old_cost is not None else None)
             purchase = {
                 "id": str(uuid4()), "user_id": args["p_user_id"],
                 "product_id": product["id"], "quantity": quantity,
@@ -285,9 +295,10 @@ class FakeRPC:
             }
             self.db.tables["purchases"].append(purchase)
             product["stock_quantity"] += quantity
-            product["landed_cost_per_unit"] = float(weighted)
+            product["landed_cost_per_unit"] = float(weighted) if weighted is not None else None
             return Result({"id": purchase["id"], "landed_cost_per_unit": float(batch_cost),
-                           "weighted_cost_per_unit": float(weighted), "stock_quantity": product["stock_quantity"]})
+                           "weighted_cost_per_unit": float(weighted) if weighted is not None else None,
+                           "stock_quantity": product["stock_quantity"]})
 
         raise AssertionError(f"Unexpected RPC: {self.name}")
 
@@ -350,6 +361,14 @@ class BusinessFlowTests(unittest.TestCase):
         self.assertEqual(calculate_selling_price(75, 25)["recommended_selling_price"], 100)
         self.assertEqual(calculate_break_even(101, 20, 10)["break_even_units"], 11)
 
+    def test_finance_rejects_non_finite_values(self):
+        for invalid in (float("nan"), float("inf"), float("-inf"), "NaN", "Infinity"):
+            with self.subTest(value=invalid):
+                with self.assertRaises(ValueError):
+                    calculate_profit(invalid, 20, 1)
+                with self.assertRaises(ValueError):
+                    calculate_landed_cost(10, invalid, 0, 0, 0, 1)
+
     def test_authentication_and_user_scoped_product_reads(self):
         self.seed_product()
         self.db.tables["products"].append({"id": "other-product", "user_id": "user-b", "name": "Private"})
@@ -387,6 +406,20 @@ class BusinessFlowTests(unittest.TestCase):
         self.assertEqual(request.status_code, 200, request.text)
         approved = self.client.patch(f"/api/approvals/{request.json()['id']}", json={"status": "approved"})
         self.assertEqual(approved.json()["execution_status"], "succeeded")
+
+    def test_inventory_movement_history_is_scoped_and_filterable(self):
+        self.db.tables["inventory_movements"].extend([
+            {"id": "move-a", "user_id": self.user_id, "product_id": "product-1",
+             "movement_type": "sale", "quantity_delta": -2, "created_at": "2026-01-02T00:00:00+00:00"},
+            {"id": "move-b", "user_id": self.user_id, "product_id": "product-2",
+             "movement_type": "purchase", "quantity_delta": 5, "created_at": "2026-01-01T00:00:00+00:00"},
+            {"id": "move-private", "user_id": "user-b", "product_id": "product-1",
+             "movement_type": "adjustment", "quantity_delta": 99, "created_at": "2026-01-03T00:00:00+00:00"},
+        ])
+        response = self.client.get("/api/inventory/movements?product_id=product-1")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual([row["id"] for row in response.json()], ["move-a"])
+        self.assertEqual(self.client.get("/api/inventory/movements?limit=501").status_code, 422)
 
     def test_manual_stock_edit_is_recorded_in_inventory_ledger(self):
         self.seed_product(stock_quantity=8)
@@ -446,6 +479,25 @@ class BusinessFlowTests(unittest.TestCase):
         self.assertTrue(retry.json()["duplicate_request"])
         self.assertEqual(len(self.db.tables["purchases"]), 1)
         self.assertEqual(self.db.tables["products"][0]["stock_quantity"], 10)
+
+    def test_unknown_opening_stock_cost_is_never_reported_as_zero_profit_or_cost(self):
+        self.seed_product(landed_cost_per_unit=None, purchase_cost=None, stock_quantity=4)
+        sale = self.client.post("/api/sales", json={
+            "product_id": "product-1", "quantity": 1, "unit_price": 20,
+            "idempotency_key": str(uuid4()),
+        })
+        self.assertEqual(sale.status_code, 200, sale.text)
+        self.assertIsNone(sale.json()["unit_cost_snapshot"])
+        self.assertIsNone(sale.json()["gross_profit"])
+        self.assertIsNone(self.db.tables["sales"][0]["gross_profit"])
+
+        purchase = self.client.post("/api/purchases", json={
+            "product_id": "product-1", "quantity": 2, "purchase_cost": 20,
+            "idempotency_key": str(uuid4()),
+        })
+        self.assertEqual(purchase.status_code, 200, purchase.text)
+        self.assertIsNone(purchase.json()["weighted_cost_per_unit"])
+        self.assertIsNone(self.db.tables["products"][0]["landed_cost_per_unit"])
 
     def test_retried_sale_request_is_applied_once(self):
         self.seed_product(stock_quantity=8)

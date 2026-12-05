@@ -34,6 +34,7 @@ const CONFIG = Object.freeze({
 let supabaseClient = null;
 let currentUser = null;
 let currentSession = null;
+let authMode = "signin";
 let toastTimeout = null;
 
 const $ = (id) => document.getElementById(id);
@@ -195,6 +196,32 @@ function showApp() {
   refreshDashboard();
 }
 
+function setAuthMode(mode) {
+  authMode = mode === "signup" ? "signup" : "signin";
+  const isSignup = authMode === "signup";
+  $("authHeading").textContent = isSignup ? "Create your account." : "Welcome back.";
+  $("authSubheading").textContent = isSignup ? "Create a secure account for your private business workspace." : "Sign in to access your business command desk.";
+  $("authSubmitText").textContent = isSignup ? "Create account" : "Sign in";
+  $("authModeToggle").textContent = isSignup ? "Already have an account? Sign in" : "Create an account";
+  $("forgotPassword").classList.toggle("hidden", isSignup);
+  $("authPassword").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+  setAuthMessage("");
+}
+
+async function createAccount(email, password) {
+  if (!supabaseClient) throw new Error("Supabase is not configured.");
+  const { data, error } = await supabaseClient.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } });
+  if (error) throw error;
+  if (data.session && data.user) {
+    currentSession = data.session;
+    currentUser = data.user;
+    showApp();
+    return;
+  }
+  $("authPassword").value = "";
+  setAuthMessage("Account created. Check your email to confirm your address, then sign in.", "success");
+}
+
 async function login(email, password) {
   if (!supabaseClient) {
     throw new Error("Supabase is not configured.");
@@ -264,13 +291,18 @@ $("authForm").addEventListener("submit", async (event) => {
   setAuthMessage("");
 
   try {
-    await login(email, password);
+    if (authMode === "signup") await createAccount(email, password);
+    else await login(email, password);
   } catch (error) {
     console.error("Login error:", error);
     setAuthMessage(error.message || "Sign-in failed. Check your credentials.");
   } finally {
     setButtonLoading(button, false);
   }
+});
+
+$("authModeToggle").addEventListener("click", () => {
+  setAuthMode(authMode === "signup" ? "signin" : "signup");
 });
 
 $("togglePassword").addEventListener("click", () => {
@@ -399,6 +431,7 @@ const pageNames = {
 };
 
 function navigate(pageName) {
+  if (!currentUser || !currentSession) { showLogin(); return; }
   if (!pageNames[pageName]) return;
 
   document.querySelectorAll(".page").forEach((page) => {
