@@ -70,7 +70,7 @@ INSERT INTO public.inventory_movements (
     reference_type, reference_id, note
 )
 SELECT user_id, id, 'adjustment', stock_quantity,
-       COALESCE(landed_cost_per_unit, purchase_cost, 0),
+       COALESCE(landed_cost_per_unit, purchase_cost),
        'opening_stock', id, 'Opening stock captured by migration'
   FROM public.products
  WHERE stock_quantity > 0
@@ -89,7 +89,7 @@ BEGIN
             reference_type, reference_id, note
         ) VALUES (
             NEW.user_id, NEW.id, 'adjustment', NEW.stock_quantity,
-            COALESCE(NEW.landed_cost_per_unit, NEW.purchase_cost, 0),
+            COALESCE(NEW.landed_cost_per_unit, NEW.purchase_cost),
             'opening_stock', NEW.id, 'Initial product stock'
         ) ON CONFLICT DO NOTHING;
     END IF;
@@ -260,7 +260,7 @@ BEGIN
     END IF;
 
     SELECT stock_quantity,
-           COALESCE(landed_cost_per_unit, purchase_cost, 0)
+           COALESCE(landed_cost_per_unit, purchase_cost)
       INTO current_stock, cost_basis
       FROM public.products
      WHERE id = p_product_id AND user_id = p_user_id AND archived_at IS NULL
@@ -270,7 +270,8 @@ BEGIN
     IF current_stock < p_quantity THEN RAISE EXCEPTION 'Insufficient stock'; END IF;
 
     total := round(p_unit_price * p_quantity, 2);
-    gross := round(total - cost_basis * p_quantity, 2);
+    gross := CASE WHEN cost_basis IS NULL THEN NULL
+                  ELSE round(total - cost_basis * p_quantity, 2) END;
 
     INSERT INTO public.sales (
         user_id, product_id, quantity, unit_price, total_amount, sale_date,
@@ -331,7 +332,7 @@ BEGIN
     END IF;
 
     SELECT stock_quantity,
-           COALESCE(landed_cost_per_unit, purchase_cost, 0)
+           COALESCE(landed_cost_per_unit, purchase_cost)
       INTO current_stock, previous_cost
       FROM public.products
      WHERE id = p_product_id AND user_id = p_user_id AND archived_at IS NULL
@@ -345,6 +346,7 @@ BEGIN
     );
     weighted_cost := CASE
         WHEN current_stock <= 0 THEN batch_cost
+        WHEN previous_cost IS NULL THEN NULL
         ELSE round((previous_cost * current_stock + batch_cost * p_quantity)
                    / (current_stock + p_quantity), 2)
     END;
@@ -535,7 +537,7 @@ BEGIN
             reference_type, note
         ) VALUES (
             p_user_id, p_product_id, 'adjustment', stock_delta,
-            COALESCE(updated_product.landed_cost_per_unit, updated_product.purchase_cost, 0),
+            COALESCE(updated_product.landed_cost_per_unit, updated_product.purchase_cost),
             'product_adjustment', 'Manual stock adjustment'
         );
 
