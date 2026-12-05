@@ -644,6 +644,23 @@ def list_purchases(user=Depends(verify_user)):
     return result.data
 
 
+@router.get("/inventory/movements")
+def list_inventory_movements(
+    product_id: Optional[str] = None,
+    limit: int = 100,
+    offset: int = 0,
+    user=Depends(verify_user),
+):
+    if limit < 1 or limit > 500 or offset < 0:
+        raise HTTPException(status_code=422, detail="Limit must be 1–500 and offset cannot be negative.")
+    query = (get_db().table("inventory_movements").select("*")
+             .eq("user_id", str(user.id)).order("created_at", desc=True))
+    if product_id:
+        query = query.eq("product_id", product_id)
+    result = query.range(offset, offset + limit - 1).execute()
+    return result.data or []
+
+
 @router.post("/purchases")
 def create_purchase(data: PurchaseCreate, user=Depends(verify_user)):
     try:
