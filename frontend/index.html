@@ -1,0 +1,1481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImportProfit AI — Business Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --paper:#F6F5F0; --white:#FFFFFF; --ink:#17231E;
+  --forest:#244D3B; --green:#E6EFE7; --orange:#E68A43;
+  --muted:#858B85; --line:#E7E7E0; --red:#C65C4B;
+  --shadow:0 8px 32px rgba(23,35,30,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+h1,h2,h3,h4{font-family:Manrope,sans-serif;margin:0}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,.nav-btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+#loginScreen{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.login-left{display:flex;align-items:center;justify-content:center;padding:30px}
+.login-card{width:100%;max-width:440px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px}
+.brand-mark{width:42px;height:42px;background:var(--forest);color:white;display:grid;place-items:center;border-radius:13px;font-size:20px}
+.login-card h1{font-size:38px;line-height:1.15;margin:48px 0 12px;letter-spacing:-1.5px}
+.login-card p{color:var(--muted);line-height:1.6}
+.field{margin:20px 0}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:white;border-radius:11px;padding:13px;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--forest)}
+.primary{border:0;background:var(--forest);color:white;border-radius:11px;padding:13px 18px;font-weight:700}
+.primary:hover{background:#183729}
+.secondary{background:white;border:1px solid var(--line);border-radius:10px;padding:10px 14px;color:var(--ink);font-weight:600}
+.login-btn{width:100%;margin-top:8px}
+.login-art{background:var(--forest);color:white;padding:8%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative}
+.login-art h2{font-size:52px;line-height:1.08;letter-spacing:-2px;max-width:520px;z-index:1}
+.login-art p{color:#CEDDD0;max-width:400px;line-height:1.7;z-index:1}
+.art-circle{position:absolute;border:1px solid #6C907A;border-radius:50%;width:560px;height:560px;right:-190px;top:15%}
+.art-circle:after{content:"";position:absolute;border:1px solid #6C907A;border-radius:50%;width:380px;height:380px;left:90px;top:90px}
+.art-label{font-size:11px;letter-spacing:2px;color:#C3D5C7}
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;width:245px;top:0;bottom:0;background:var(--white);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;overflow-y:auto;z-index:10}
+.sidebar .brand{padding:0 8px 26px}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:700;padding:12px 10px}
+.nav-btn{width:100%;border:0;background:transparent;text-align:left;padding:12px;border-radius:10px;display:flex;align-items:center;gap:12px;color:#626A63;font-weight:600;font-size:13px;margin:2px 0}
+.nav-btn:hover,.nav-btn.active{background:var(--green);color:var(--forest)}
+.nav-btn.subnav{padding-left:34px;font-size:12px}
+.nav-icon{width:22px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto}
+.agent-status{background:var(--green);padding:14px;border-radius:12px;margin:10px 2px 15px}
+.agent-status strong{font-size:12px}
+.agent-status small{display:block;color:#55715C;margin-top:6px}
+.logout-btn{width:100%;text-align:left;border:0;background:transparent;color:var(--muted);padding:12px}
+.main{margin-left:245px;padding:30px 38px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+.topbar h1{font-size:26px;letter-spacing:-.7px}
+.topbar p{margin:5px 0;color:var(--muted);font-size:13px}
+.user-pill{display:flex;align-items:center;gap:10px;background:white;padding:8px 13px;border:1px solid var(--line);border-radius:30px;font-size:12px}
+.avatar{background:var(--green);color:var(--forest);font-weight:800;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.view{display:none}
+.view.active{display:block}
+.grid{display:grid;gap:16px}
+.metrics{grid-template-columns:repeat(4,1fr)}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+.metric-title{font-size:12px;color:var(--muted);font-weight:600}
+.metric-value{font-family:Manrope;font-size:27px;font-weight:800;margin:12px 0}
+.metric-foot{font-size:11px;color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px;gap:10px;flex-wrap:wrap}
+.section-head h2{font-size:17px}
+.two-col{grid-template:1fr 1fr;grid-template-columns:1.2fr .8fr}
+.chart{height:190px;display:flex;align-items:end;gap:12px;padding:20px 4px 0}
+.trend-chart{height:145px;display:flex;align-items:end;gap:12px;padding:12px 4px 24px}
+.trend-month{flex:1;min-width:30px;text-align:center;font-size:10px;color:var(--muted)}
+.trend-bars{height:105px;display:flex;align-items:end;justify-content:center;gap:4px}
+.trend-bar{width:12px;min-height:2px;border-radius:4px 4px 0 0}
+.trend-bar.revenue{background:var(--forest)}
+.trend-bar.expense{background:var(--orange)}
+.trend-legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin:0 4px 14px}
+.trend-legend span{display:flex;align-items:center;gap:5px}
+.trend-swatch{width:9px;height:9px;border-radius:2px;background:var(--forest)}
+.trend-swatch.expense{background:var(--orange)}
+.bar{flex:1;min-width:8px;border-radius:7px 7px 0 0;background:#C7D9C9;position:relative}
+.bar:nth-child(3n){background:var(--forest)}
+.bar-label{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.action-card{border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;background:white}
+.action-card:hover{border-color:var(--forest)}
+.action-card span{font-size:20px}
+.action-card strong{display:block;margin-top:9px;font-size:12px}
+.action-card small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:12px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+td{padding:13px 12px;border-bottom:1px solid #F0F0EB}
+.table-wrap{overflow:auto}
+.status{border-radius:30px;padding:5px 9px;font-size:10px;font-weight:700;display:inline-block;background:var(--green);color:var(--forest)}
+.status.pending{background:#FFF2E6;color:#B36C29}
+.status.rejected{background:#FCE9E7;color:var(--red)}
+.panel-title{font-size:18px;margin-bottom:6px}
+.panel-sub{color:var(--muted);font-size:12px;margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .field{margin:6px 0}
+.result-box{margin-top:15px;padding:17px;background:var(--green);border-radius:12px;line-height:1.8;font-size:13px}
+.chat-box{background:#FAFAF7;border:1px solid var(--line);border-radius:14px;height:350px;overflow:auto;padding:16px;margin:16px 0}
+.message{padding:12px;border-radius:12px;margin-bottom:10px;max-width:90%;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.message.user{background:var(--forest);color:white;margin-left:auto}
+.message.agent{background:white;border:1px solid var(--line)}
+.chat-input{display:flex;gap:8px}
+.chat-input input{flex:1;border:1px solid var(--line);padding:13px;border-radius:10px;min-width:0}
+.agent-selector{display:flex;gap:8px;flex-wrap:wrap}
+.agent-select{border:1px solid var(--line);background:white;padding:10px 12px;border-radius:10px;font-size:12px}
+.agent-select.active{background:var(--green);border-color:var(--forest)}
+.modal-back{position:fixed;inset:0;background:#0006;z-index:100;display:grid;place-items:center;padding:20px}
+.modal{background:white;width:100%;max-width:600px;border-radius:18px;padding:24px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.close-btn{border:0;background:transparent;font-size:24px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:white;padding:14px 18px;border-radius:12px;z-index:200;font-size:13px;box-shadow:var(--shadow)}
+.mobile-menu{display:none}
+.product-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.product-tools .field{margin:0}
+.table-actions{display:flex;gap:6px;flex-wrap:wrap}
+.table-actions button{padding:7px 10px;font-size:11px}
+.empty-cell{text-align:center;color:var(--muted);padding:25px}
+#automationTable select,#automationTable input[type=number]{border:1px solid var(--line);border-radius:8px;background:white;padding:8px;max-width:150px}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(2,1fr)}.main{padding:25px}}
+@media(max-width:800px){
+ #loginScreen{grid-template-columns:1fr}
+ .login-art{display:none}
+ .sidebar{transform:translateX(-100%);transition:.2s}
+ .sidebar.open{transform:translateX(0);box-shadow:var(--shadow)}
+ .main{margin-left:0;padding:20px}
+ .mobile-menu{display:block;border:1px solid var(--line);background:white;border-radius:9px;padding:9px 12px}
+ .two-col{grid-template-columns:1fr}
+ .metrics{grid-template-columns:1fr 1fr}
+ .topbar h1{font-size:22px}
+ .form-grid,.product-tools{grid-template-columns:1fr}
+}
+@media(max-width:450px){.metrics{grid-template-columns:1fr 1fr}.metric-value{font-size:22px}.card{padding:15px}}
+</style>
+</head>
+<body>
+
+<section id="loginScreen">
+  <div class="login-left">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">IP</div>
+        <span>ImportProfit <span style="color:var(--orange)">AI</span></span>
+      </div>
+      <h1>Make every import a smarter investment.</h1>
+      <p>Your private command center for electronic spare parts trading, profitability, inventory, and business intelligence.</p>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" placeholder="you@company.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <button class="primary login-btn" id="loginBtn" onclick="login()">Sign in →</button>
+      <button type="button" onclick="signup()" style="display:block;width:100%;margin-top:12px;padding:14px;background:#244D3B;color:white;border:0;border-radius:10px;cursor:pointer">CREATE ACCOUNT</button>
+      <button class="secondary login-btn" id="forgotBtn" onclick="resetPassword()">Forgot password?</button>
+      <p id="loginMessage" style="font-size:12px;margin-top:12px"></p>
+      <p style="font-size:11px;margin-top:25px">Private workspace · Secure authentication</p>
+    </div>
+  </div>
+  <div class="login-art">
+    <div class="art-circle"></div>
+    <div class="art-label">IMPORT INTELLIGENCE / 01</div>
+    <h2>Numbers that make your next move clear.</h2>
+    <p>From landed cost to market opportunity, turn complicated trade decisions into clarity.</p>
+    <div class="art-label">FINANCE · INVENTORY · STRATEGY</div>
+  </div>
+</section>
+
+<div id="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">IP</div> ImportProfit <span style="color:var(--orange)">AI</span></div>
+ <div class="nav-label">WORKSPACE</div>
+ <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">▦</span>Overview</button>
+ <button class="nav-btn" data-view="products"><span class="nav-icon">▤</span>Products & Inventory</button>
+ <button class="nav-btn" data-view="suppliers">Suppliers</button>
+ <button class="nav-btn subnav" data-view="finance" data-focus="sales">Sales</button>
+ <button class="nav-btn subnav" data-view="finance" data-focus="purchases">Purchases</button>
+ <button class="nav-btn subnav" data-view="finance" data-focus="expenses">Expenses</button>
+ <button class="nav-btn" data-view="finance"><span class="nav-icon">◈</span>Financial Studio</button>
+ <div class="nav-label">INTELLIGENCE</div>
+ <button class="nav-btn" data-view="agents" data-agent="central_assistant">AI Business Assistant</button>
+ <button class="nav-btn" data-view="agents" data-agent="financial_advisor">Financial Advisor</button>
+ <button class="nav-btn" data-view="website">Website Operations</button>
+ <button class="nav-btn" data-view="approvals"><span class="nav-icon">◷</span>Approval Center</button>
+ <button class="nav-btn" data-view="automation">Automation</button>
+ <button class="nav-btn" data-view="notifications">Notifications</button>
+ <button class="nav-btn" data-view="activity"><span class="nav-icon">◴</span>Activity Log</button>
+ <button class="nav-btn" data-view="settings">Settings</button>
+ <div class="sidebar-bottom">
+  <div class="agent-status"><strong>● Workspace status</strong><small>Local API connection</small><small id="apiStatus">Checking…</small></div>
+  <button class="logout-btn" onclick="logout()">↪ Sign out</button>
+ </div>
+</aside>
+
+<main class="main">
+ <div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+   <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+   <div><h1 id="pageTitle">Overview</h1><p id="pageSubtitle">Your business at a glance.</p></div>
+  </div>
+  <div class="user-pill"><div class="avatar" id="avatar">U</div><span id="userLabel">User</span></div>
+ </div>
+
+<section class="view active" id="dashboard">
+ <div class="grid metrics">
+  <div class="card"><div class="metric-title">Revenue</div><div class="metric-value" id="metricRevenue">₹0</div><div class="metric-foot">Current tracked revenue</div></div>
+  <div class="card"><div class="metric-title">Expenses</div><div class="metric-value" id="metricExpenses">₹0</div><div class="metric-foot">Tracked expenses</div></div>
+  <div class="card"><div class="metric-title">Net profit</div><div class="metric-value" id="metricProfit">₹0</div><div class="metric-foot" id="netProfitFoot">Gross profit less tracked expenses</div></div>
+  <div class="card"><div class="metric-title">Products</div><div class="metric-value" id="metricProducts">0</div><div class="metric-foot">Items in your inventory</div></div>
+ </div>
+  <div class="grid metrics" style="margin-top:12px">
+   <div class="card"><div class="metric-title">Sales</div><div class="metric-value" id="metricSales">0</div><div class="metric-foot">Recorded transactions</div></div>
+   <div class="card"><div class="metric-title">Purchases</div><div class="metric-value" id="metricPurchases">—</div><div class="metric-foot">Recorded import costs</div></div>
+   <div class="card"><div class="metric-title">Gross profit</div><div class="metric-value" id="metricGrossProfit">—</div><div class="metric-foot" id="grossProfitFoot">Requires sale cost history</div></div>
+   <div class="card"><div class="metric-title">Inventory value</div><div class="metric-value" id="metricInventoryValue">—</div><div class="metric-foot">Stock at recorded unit cost</div></div>
+  </div>
+  <div class="section-head"><h2>Business workspace</h2></div>
+ <div class="quick-actions">
+  <button class="action-card" onclick="navigate('products');showProductModal()"><span>＋</span><strong>Add a product</strong><small>Expand your catalogue</small></button>
+  <button class="action-card" onclick="navigate('finance')"><span>◈</span><strong>Calculate profit</strong><small>Plan your pricing</small></button>
+  <button class="action-card" onclick="navigate('agents')"><span>✳</span><strong>Ask AI</strong><small>Business intelligence</small></button>
+ </div>
+ <div class="grid two-col" style="margin-top:20px">
+  <div class="card">
+   <h3>Inventory overview</h3><p class="panel-sub">Your product count and stock position</p>
+   <div class="chart" id="inventoryChart"></div>
+  </div>
+  <div class="card">
+   <h3>Agent desk</h3><p class="panel-sub">Your two business intelligence agents</p>
+   <div style="background:var(--green);border-radius:12px;padding:16px;margin-bottom:12px"><strong>✳ Website Operations</strong><p style="font-size:12px;color:#5C715F;margin:7px 0">Listings, SEO, market insights</p><button class="secondary" onclick="openAgent('website_operations')">Open agent →</button></div>
+   <div style="background:#F8F0E8;border-radius:12px;padding:16px"><strong>◈ Financial Advisor</strong><p style="font-size:12px;color:#88715C;margin:7px 0">Cost, pricing, margins, risks</p><button class="secondary" onclick="openAgent('financial_advisor')">Open agent →</button></div>
+  </div>
+ </div>
+ <div class="section-head"><h2>Recent products</h2><button class="secondary" onclick="navigate('products')">View catalogue →</button></div>
+  <div class="card table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Price</th></tr></thead><tbody id="recentProducts"></tbody></table></div>
+  <div class="grid two-col" style="margin-top:20px">
+   <div class="card"><h3>Low-stock alerts</h3><p class="panel-sub">Products with five units or fewer.</p><div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>In stock</th></tr></thead><tbody id="lowStockTable"></tbody></table></div></div>
+   <div class="card"><h3>Monthly performance</h3><p class="panel-sub">Recorded revenue and expenses over recent months.</p><div id="monthlyTrend" class="trend-chart" role="img" aria-label="Monthly revenue and expense trends"></div><div class="trend-legend"><span><i class="trend-swatch"></i>Revenue</span><span><i class="trend-swatch expense"></i>Expenses</span></div><div class="table-wrap"><table><thead><tr><th>Month</th><th>Revenue</th><th>Purchases</th><th>Expenses</th></tr></thead><tbody id="monthlyTable"></tbody></table></div><div class="section-head"><h4>Yearly performance</h4></div><div class="table-wrap"><table><thead><tr><th>Year</th><th>Revenue</th><th>Purchases</th><th>Expenses</th><th>Net profit</th></tr></thead><tbody id="yearlyTable"></tbody></table></div></div>
+  </div>
+  <div class="grid two-col" style="margin-top:20px">
+   <div class="card"><h3>Business insights</h3><ul id="businessInsights"><li>Loading recorded business insights…</li></ul></div>
+   <div class="card"><h3>Recent activity</h3><div class="table-wrap"><table><thead><tr><th>Action</th><th>When</th></tr></thead><tbody id="dashboardActivity"></tbody></table></div></div>
+  </div>
+</section>
+
+<section class="view" id="products">
+ <div class="card">
+  <div class="section-head" style="margin-top:0">
+   <div><h2>Inventory catalogue</h2><p class="panel-sub" style="margin:6px 0 0">Manage your electronic spare parts and stock.</p></div>
+   <div class="table-actions">
+     <button class="secondary" onclick="document.getElementById('productCsvInput').click()">Import CSV</button>
+    <button class="secondary" onclick="exportProducts()">Export CSV</button>
+    <button class="primary" onclick="showProductModal()">+ Add product</button>
+     <input id="productCsvInput" type="file" accept=".csv,text/csv" hidden onchange="importProductsCsv(event)">
+   </div>
+  </div>
+
+  <div class="product-tools">
+   <div class="field">
+    <label for="productSearch">Search products</label>
+    <input id="productSearch" type="search" placeholder="Search name, SKU or supplier...">
+   </div>
+   <div class="field">
+    <label for="productCategoryFilter">Filter by category</label>
+    <select id="productCategoryFilter">
+     <option value="">All categories</option>
+    </select>
+   </div>
+    <div class="field">
+     <label for="productSort">Sort products</label>
+     <select id="productSort">
+      <option value="created_desc">Newest first</option>
+      <option value="name_asc">Name A–Z</option>
+      <option value="stock_desc">Stock: high to low</option>
+      <option value="stock_asc">Stock: low to high</option>
+      <option value="price_desc">Selling price: high to low</option>
+      <option value="price_asc">Selling price: low to high</option>
+     </select>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Purchase</th><th>Selling</th><th>Stock</th><th>Actions</th></tr></thead>
+    <tbody id="productTable"><tr><td colspan="7" class="empty-cell">Loading products...</td></tr></tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="suppliers">
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><div><h2>Supplier directory</h2><p class="panel-sub">Keep supplier contact details together and use saved names on products and purchases.</p></div><button class="primary" onclick="showSupplierModal()">+ Add supplier</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Email</th><th>Phone</th><th>Website</th><th>Address</th><th>Actions</th></tr></thead><tbody id="supplierTable"><tr><td colspan="6" class="empty-cell">Loading suppliers...</td></tr></tbody></table></div>
+ </div>
+</section>
+
+<section class="view" id="finance">
+ <div class="grid two-col">
+  <div class="card">
+   <h3 class="panel-title">Landed cost calculator</h3><p class="panel-sub">Calculate your total import cost per unit.</p>
+   <div class="form-grid">
+    <div class="field"><label>Product purchase total (₹)</label><input type="number" id="fcCost" value="0" min="0"></div>
+    <div class="field"><label>Shipping total (₹)</label><input type="number" id="fcShipping" value="0" min="0"></div>
+    <div class="field"><label>Customs duty (₹)</label><input type="number" id="fcDuty" value="0" min="0"></div>
+    <div class="field"><label>Taxes (₹)</label><input type="number" id="fcTax" value="0" min="0"></div>
+    <div class="field"><label>Other costs (₹)</label><input type="number" id="fcOther" value="0" min="0"></div>
+    <div class="field"><label>Quantity</label><input type="number" id="fcQty" value="1" min="1"></div>
+   </div>
+   <button class="primary" onclick="runLanded()">Calculate landed cost</button><div id="landedResult"></div>
+  </div>
+  <div class="card">
+   <h3 class="panel-title">Selling price planner</h3><p class="panel-sub">Set your desired profit margin and find the selling price.</p>
+   <div class="field"><label>Cost per unit (₹)</label><input id="spCost" type="number" min="0" value="0"></div>
+   <div class="field"><label>Target margin (%)</label><input id="spMargin" type="number" min="0" max="99.99" value="25"></div>
+   <button class="primary" onclick="runSellingPrice()">Calculate selling price</button><div id="sellingResult"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:25px 0">
+   <h3 class="panel-title">Profit and margin</h3>
+   <div class="form-grid"><div class="field"><label for="profitCost">Unit cost</label><input id="profitCost" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="profitPrice">Selling price</label><input id="profitPrice" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="profitQty">Quantity</label><input id="profitQty" type="number" min="1" step="1" value="1"></div></div>
+   <button class="secondary" onclick="runProfit()">Calculate profit</button><div id="profitResult"></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:25px 0">
+   <h3 class="panel-title">Break-even calculator</h3>
+   <div class="field"><label>Fixed costs (₹)</label><input id="beFixed" type="number" min="0" value="0"></div>
+   <div class="field"><label>Selling price per unit (₹)</label><input id="bePrice" type="number" min="0" value="0"></div>
+   <div class="field"><label>Variable cost per unit (₹)</label><input id="beVariable" type="number" min="0" value="0"></div>
+   <button class="secondary" onclick="runBreakEven()">Calculate break-even</button><div id="breakEvenResult"></div>
+  </div>
+ </div>
+  <div class="card" style="margin-top:20px">
+   <h2>Financial records</h2><p class="panel-sub">Sales and purchases update stock in the same database transaction.</p>
+   <div class="grid two-col" style="margin-top:16px">
+     <div class="card" id="salesPanel">
+     <h3>Record a sale</h3>
+     <div class="field"><label for="saleProduct">Product</label><select id="saleProduct"></select></div>
+     <div class="form-grid"><div class="field"><label for="saleQty">Quantity</label><input id="saleQty" type="number" min="1" step="1" value="1"></div><div class="field"><label for="salePrice">Unit price</label><input id="salePrice" type="number" min="0" step="0.01"></div><div class="field"><label for="saleDate">Sale date</label><input id="saleDate" type="date"></div></div>
+     <button class="primary" onclick="saveSale()">Save sale</button>
+    </div>
+     <div class="card" id="purchasesPanel">
+     <h3>Record a purchase</h3>
+     <div class="field"><label for="purchaseProduct">Product</label><select id="purchaseProduct"></select></div>
+     <div class="form-grid"><div class="field"><label for="purchaseQty">Quantity</label><input id="purchaseQty" type="number" min="1" step="1" value="1"></div><div class="field"><label for="purchaseCost">Product cost total</label><input id="purchaseCost" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="purchaseShipping">Shipping total</label><input id="purchaseShipping" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="purchaseCustoms">Customs total</label><input id="purchaseCustoms" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="purchaseOther">Other costs</label><input id="purchaseOther" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="purchaseSupplier">Supplier</label><input id="purchaseSupplier" maxlength="200"></div><div class="field"><label for="purchaseDate">Purchase date</label><input id="purchaseDate" type="date"></div></div>
+     <button class="primary" onclick="savePurchase()">Save purchase</button>
+    </div>
+     <div class="card" id="expensesPanel">
+     <h3>Record an expense</h3>
+     <div class="form-grid"><div class="field"><label for="expenseCategory">Category</label><input id="expenseCategory" maxlength="100" required></div><div class="field"><label for="expenseAmount">Amount</label><input id="expenseAmount" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="expenseDate">Date</label><input id="expenseDate" type="date"></div></div>
+     <div class="field"><label for="expenseDescription">Description</label><input id="expenseDescription" maxlength="1000"></div>
+     <button class="primary" onclick="saveExpense()">Save expense</button>
+    </div>
+   </div>
+   <div class="section-head"><h3>Recent sales</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Quantity</th><th>Revenue</th><th>Gross profit</th></tr></thead><tbody id="salesTable"></tbody></table></div>
+   <div class="section-head"><h3>Recent purchases</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Quantity</th><th>Landed total</th></tr></thead><tbody id="purchasesTable"></tbody></table></div>
+   <div class="section-head"><h3>Recent expenses</h3></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr></thead><tbody id="expensesTable"></tbody></table></div>
+  </div>
+</section>
+
+<section class="view" id="agents">
+ <div class="card">
+  <h3 class="panel-title">Intelligence desk</h3><p class="panel-sub">Ask for research, product listing help, or financial analysis. The Central Assistant can generate a business report or run a low-stock check after you enable it in Automation.</p>
+  <div class="agent-selector">
+   <button class="agent-select" id="centralBtn" onclick="selectAgent('central_assistant')">Central Assistant</button>
+   <button class="agent-select active" id="websiteBtn" onclick="selectAgent('website_operations')">✳ Website Operations</button>
+   <button class="agent-select" id="financeBtn" onclick="selectAgent('financial_advisor')">◈ Financial Advisor</button>
+  </div>
+  <div class="section-head"><select id="conversationSelect" aria-label="Chat history" onchange="loadConversation(this.value)"><option value="">New conversation</option></select><button class="secondary" onclick="newConversation()">New chat</button></div>
+  <div class="chat-box" id="chatBox"><div class="message agent">Welcome to ImportProfit AI. Select an agent and ask a business question to get started.</div></div>
+  <div class="chat-input"><input id="chatInput" placeholder="Ask your business question…" onkeydown="if(event.key==='Enter')sendChat()"><button class="primary" onclick="sendChat()">Send ↗</button></div>
+  <p class="panel-sub" style="margin-top:12px">AI responses may be incorrect. Verify important business and financial decisions.</p>
+ </div>
+</section>
+
+<section class="view" id="approvals">
+ <div class="card">
+ <div class="section-head" style="margin-top:0"><h2>Approval center</h2><div class="table-actions"><button class="secondary" onclick="loadApprovals()">Refresh</button><button class="primary" onclick="showApprovalModal()">Request approval</button></div></div>
+ <p class="panel-sub">Approving a product archive removes it from active inventory while preserving its history. Other requests record authorization; purchases, payments, publishing, and external actions are not connected.</p>
+  <p class="panel-sub">Review pending requests before taking important actions.</p>
+ <div class="table-wrap"><table><thead><tr><th>Action</th><th>Details</th><th>Status</th><th>Requested by</th><th>Date</th><th>Execution</th><th>Decision</th></tr></thead><tbody id="approvalTable"></tbody></table></div>
+ </div>
+</section>
+
+<section class="view" id="activity">
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><h2>Activity log</h2><button class="secondary" onclick="loadActivity()">Refresh</button></div>
+  <p class="panel-sub">Track recent activity in your workspace.</p>
+  <div class="table-wrap"><table><thead><tr><th>Activity</th><th>Details</th><th>Date</th></tr></thead><tbody id="activityTable"></tbody></table></div>
+ </div>
+</section>
+
+<section class="view" id="website">
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><div><h2>Website operations</h2><p class="panel-sub">Save a public website address and check availability. Publishing is not connected.</p></div><button class="secondary" onclick="openAgent('website_operations')">Ask Website Agent</button></div>
+  <div class="form-grid" style="align-items:end">
+   <div class="field"><label for="websiteUrl">Website URL</label><input id="websiteUrl" type="url" maxlength="2048" placeholder="https://your-store.example"></div>
+   <div class="table-actions"><button class="primary" id="saveWebsiteBtn" onclick="saveWebsiteConfig()">Save website</button><button class="secondary" id="checkWebsiteBtn" onclick="checkWebsiteHealth()">Check availability</button></div>
+  </div>
+  <p id="websiteStatus" class="result-box" role="status">No website check run yet.</p>
+ </div>
+</section>
+
+<section class="view" id="automation">
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><div><h2>Business automation</h2><p class="panel-sub">Enable an automation before running it. Schedules are saved as preferences; a cloud scheduler is not connected yet.</p></div><button class="secondary" onclick="loadAutomationPage()">Refresh</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Automation</th><th>Enabled</th><th>Schedule preference</th><th>Options</th><th>Action</th></tr></thead><tbody id="automationTable"><tr><td colspan="5" class="empty-cell">Loading automation settings…</td></tr></tbody></table></div>
+  <div class="section-head"><h3>Recent runs</h3></div>
+  <div class="table-wrap"><table><thead><tr><th>Automation</th><th>Status</th><th>Started</th><th>Result</th></tr></thead><tbody id="automationRunsTable"></tbody></table></div>
+ </div>
+</section>
+
+<section class="view" id="notifications">
+ <div class="card">
+  <div class="section-head" style="margin-top:0"><div><h2>Notifications</h2><p class="panel-sub">Low-stock, business summary, website and approval reminders.</p></div><button class="secondary" onclick="loadNotifications()">Refresh</button></div>
+  <div class="table-wrap"><table><thead><tr><th>Notification</th><th>Details</th><th>Date</th><th>Status</th><th></th></tr></thead><tbody id="notificationTable"><tr><td colspan="5" class="empty-cell">Loading notifications…</td></tr></tbody></table></div>
+ </div>
+</section>
+
+<section class="view" id="settings">
+ <div class="card">
+  <h2>Workspace settings</h2>
+  <p class="panel-sub">Your workspace uses Supabase Auth. API secrets remain on the backend.</p>
+  <div class="table-wrap"><table><tbody>
+   <tr><th>Signed-in account</th><td id="settingsAccount">Loading…</td></tr>
+   <tr><th>API connection</th><td id="settingsApiStatus">Checking…</td></tr>
+   <tr><th>Data access</th><td>Records are scoped to the authenticated user.</td></tr>
+   <tr><th>Scheduled automation</th><td>Manual runs only until a cloud scheduler is configured.</td></tr>
+  </tbody></table></div>
+  <p class="panel-sub" style="margin-top:18px">Apply the additive migration and review Supabase policies before deploying the new financial, AI-history, approval, notification, and automation flows.</p>
+ </div>
+</section>
+</main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+const SUPABASE_URL = "%VITE_SUPABASE_URL%";
+const SUPABASE_PUBLISHABLE_KEY = "%VITE_SUPABASE_PUBLISHABLE_KEY%";
+const API_BASE = "%VITE_API_BASE%";
+
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let session = null;
+let selectedAgent = "website_operations";
+let productCache = [];
+let supplierCache = [];
+let dashboardData = null;
+let editingProductId = null;
+let editingSupplierId = null;
+let activeConversationId = null;
+let conversationCache = [];
+let expenseCache = [];
+
+const titles = {
+ dashboard:["Overview","Your business at a glance."],
+ products:["Products & Inventory","Manage your electronic spare parts catalogue."],
+ suppliers:["Suppliers","Manage supplier contacts used by your products and purchases."],
+ finance:["Financial Studio","Model your import costs and profitability."],
+ sales:["Sales","Record sales and review realized revenue and gross profit."],
+ purchases:["Purchases","Record import costs and keep stock quantities current."],
+ expenses:["Expenses","Record and review business expenses."],
+ agents:["AI Agents","Business intelligence and financial assistance."],
+ central_assistant:["AI Business Assistant","Ask about your business records and prepare routine work."],
+ financial_advisor:["Financial Advisor","Analyze actual business records and financial performance."],
+ approvals:["Approval Center","Review important business actions."],
+ activity:["Activity Log","Recent actions across your workspace."],
+ website:["Website Operations","Check availability and prepare website improvements."],
+ automation:["Automation","Configure and manually run business checks."],
+ notifications:["Notifications","Review business alerts and summaries."],
+ settings:["Settings","Review account and service configuration status."]
+};
+
+function toast(msg){
+ const root=document.getElementById("toastRoot");
+ root.innerHTML=`<div class="toast">${escapeHTML(msg)}</div>`;
+}
+function escapeHTML(str){
+ return String(str??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+function safeExternalUrl(value){
+ try{
+  const url=new URL(String(value||""));
+  return ["http:","https:"].includes(url.protocol)?url.href:null;
+ }catch{return null;}
+}
+function currency(n){
+  return "\u20b9"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+}
+function toggleSidebar(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+function navigate(view,focus=null,agent=null){
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ const target=document.getElementById(view);
+ if(target)target.classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(x=>x.classList.toggle("active",
+  x.dataset.view===view&&(x.dataset.focus||"")===(focus||"")&&(x.dataset.agent||"")===(agent||"")));
+ const title=titles[focus||agent||view]||titles[view];
+ document.getElementById("pageTitle").textContent=title?.[0]||view;
+ document.getElementById("pageSubtitle").textContent=title?.[1]||"";
+ document.getElementById("sidebar").classList.remove("open");
+ if(view==="products")loadProducts();
+ if(view==="suppliers")loadSuppliers();
+ if(view==="finance"){
+  loadFinancialRecords();
+  const panel=focus?document.getElementById(focus+"Panel"):null;
+  if(panel)setTimeout(()=>panel.scrollIntoView({block:"start"}),0);
+ }
+ if(view==="agents"){
+  if(agent)selectAgent(agent);
+  loadConversations();
+ }
+ if(view==="approvals")loadApprovals();
+ if(view==="activity")loadActivity();
+ if(view==="website")loadWebsitePage();
+ if(view==="automation")loadAutomationPage();
+ if(view==="notifications")loadNotifications();
+ if(view==="settings")loadSettings();
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view,b.dataset.focus||null,b.dataset.agent||null)));
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ msg.textContent="Signing in…";
+ const {data,error}=await sb.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ session=data.session;
+ showApp();
+}
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMessage");
+ if(!email){msg.textContent="Enter your email address.";return;}
+ if(password.length<6){msg.textContent="Password must be at least 6 characters.";return;}
+ msg.textContent="Creating account…";
+ const {data,error}=await sb.auth.signUp({email,password});
+ if(error){msg.textContent=error.message;return;}
+ msg.textContent=data.session?"Account created.":"Account created. Check your email to confirm, then sign in.";
+}
+async function logout(){
+ await sb.auth.signOut();
+ session=null;
+ document.getElementById("app").style.display="none";
+ document.getElementById("loginScreen").style.display="grid";
+}
+function showApp(){
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("app").style.display="block";
+ const email=session?.user?.email||"User";
+ document.getElementById("userLabel").textContent=email;
+ document.getElementById("avatar").textContent=email[0].toUpperCase();
+ checkAPI();
+ loadProducts();
+ loadSuppliers();
+  loadDashboard();
+}
+async function checkAPI(){
+ try{
+  const r=await fetch(API_BASE+"/health");
+  const d=await r.json();
+  const status=d.status==="healthy"?"API connected":"API error";
+  document.getElementById("apiStatus").textContent=status;
+  const settingsStatus=document.getElementById("settingsApiStatus");
+  if(settingsStatus)settingsStatus.textContent=status;
+ }catch{
+  document.getElementById("apiStatus").textContent="API offline";
+  const settingsStatus=document.getElementById("settingsApiStatus");
+  if(settingsStatus)settingsStatus.textContent="API offline";
+ }
+}
+async function api(path,options={}){
+ if(!session?.access_token)throw new Error("Please sign in again.");
+ const response=await fetch(API_BASE+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+session.access_token,
+   ...(options.headers||{})
+  }
+ });
+ const raw=await response.text();
+ let data;
+ try{data=raw?JSON.parse(raw):null;}catch{data=raw;}
+  if(!response.ok){
+   const detail=Array.isArray(data?.detail)?data.detail.map(x=>x.msg).filter(Boolean).join("; "):data?.detail;
+   throw new Error(detail||data?.error||"Request failed ("+response.status+")");
+  }
+ return data;
+}
+
+/* SUPPLIERS */
+
+async function loadSuppliers(){
+ try{
+  const data=await api("/api/suppliers");
+  supplierCache=Array.isArray(data)?data:[];
+  renderSuppliers();
+  setSupplierSuggestions("purchaseSupplier");
+  setSupplierSuggestions("pSupplier");
+ }catch(error){
+  const table=document.getElementById("supplierTable");
+  if(table)table.innerHTML=`<tr><td colspan="6" class="empty-cell">${escapeHTML(error.message)}</td></tr>`;
+ }
+}
+
+function setSupplierSuggestions(inputId){
+ const input=document.getElementById(inputId);
+ if(!input)return;
+ const listId=`supplier-options-${inputId}`;
+ let list=document.getElementById(listId);
+ if(!list){
+  list=document.createElement("datalist");
+  list.id=listId;
+  input.insertAdjacentElement("afterend",list);
+ }
+ input.setAttribute("list",listId);
+ list.replaceChildren(...supplierCache.map(supplier=>{
+  const option=document.createElement("option");
+  option.value=supplier.name||"";
+  return option;
+ }));
+}
+
+function renderSuppliers(){
+ const tbody=document.getElementById("supplierTable");
+ if(!tbody)return;
+ tbody.innerHTML=supplierCache.map(supplier=>`<tr>
+  <td><strong>${escapeHTML(supplier.name)}</strong>${supplier.notes?`<br><small>${escapeHTML(supplier.notes)}</small>`:""}</td>
+  <td>${escapeHTML(supplier.email||"—")}</td>
+  <td>${escapeHTML(supplier.phone||"—")}</td>
+  <td>${safeExternalUrl(supplier.website)?`<a href="${escapeHTML(safeExternalUrl(supplier.website))}" target="_blank" rel="noopener noreferrer">${escapeHTML(supplier.website)}</a>`:escapeHTML(supplier.website||"—")}</td>
+  <td>${escapeHTML(supplier.address||"—")}</td>
+  <td><button class="secondary" onclick="showSupplierModal('${escapeHTML(supplier.id)}')">Edit</button> <button class="danger" onclick="deleteSupplier('${escapeHTML(supplier.id)}')">Delete</button></td>
+ </tr>`).join("")||`<tr><td colspan="6" class="empty-cell">No suppliers yet. Add one to build your supplier directory.</td></tr>`;
+}
+
+function showSupplierModal(supplierId=null){
+ const supplier=supplierCache.find(item=>item.id===supplierId);
+ if(supplierId&&!supplier){toast("Supplier not found.");return;}
+ editingSupplierId=supplier?.id||null;
+ document.getElementById("modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal">
+  <div class="modal-head"><h3>${supplier?"Edit supplier":"Add supplier"}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+  <div class="form-grid">
+   <div class="field"><label for="sName">Supplier name *</label><input id="sName" maxlength="200" required value="${escapeHTML(supplier?.name||"")}"></div>
+   <div class="field"><label for="sEmail">Email</label><input id="sEmail" type="email" maxlength="320" value="${escapeHTML(supplier?.email||"")}"></div>
+   <div class="field"><label for="sPhone">Phone</label><input id="sPhone" maxlength="50" value="${escapeHTML(supplier?.phone||"")}"></div>
+   <div class="field"><label for="sWebsite">Website</label><input id="sWebsite" type="url" maxlength="2048" value="${escapeHTML(supplier?.website||"")}"></div>
+  </div>
+  <div class="field"><label for="sAddress">Address</label><textarea id="sAddress" rows="2" maxlength="1000">${escapeHTML(supplier?.address||"")}</textarea></div>
+  <div class="field"><label for="sNotes">Notes</label><textarea id="sNotes" rows="3" maxlength="2000">${escapeHTML(supplier?.notes||"")}</textarea></div>
+  <button class="primary" style="width:100%" onclick="saveSupplier()">${supplier?"Save changes":"Save supplier"}</button>
+ </div></div>`;
+}
+
+async function saveSupplier(){
+ const name=document.getElementById("sName").value.trim();
+ if(!name){toast("Supplier name is required.");return;}
+ const payload={
+  name,
+  email:document.getElementById("sEmail").value.trim()||null,
+  phone:document.getElementById("sPhone").value.trim()||null,
+  website:document.getElementById("sWebsite").value.trim()||null,
+  address:document.getElementById("sAddress").value.trim()||null,
+  notes:document.getElementById("sNotes").value.trim()||null
+ };
+ try{
+  if(editingSupplierId){
+   await api(`/api/suppliers/${encodeURIComponent(editingSupplierId)}`,{method:"PUT",body:JSON.stringify(payload)});
+   toast("Supplier updated.");
+  }else{
+   await api("/api/suppliers",{method:"POST",body:JSON.stringify(payload)});
+   toast("Supplier added.");
+  }
+  closeModal();
+  await loadSuppliers();
+ }catch(error){toast(error.message);}
+}
+
+async function deleteSupplier(id){
+ const supplier=supplierCache.find(item=>item.id===id);
+ if(!supplier)return;
+ if(!confirm(`Delete supplier "${supplier.name}"?`))return;
+ try{
+  await api(`/api/suppliers/${encodeURIComponent(id)}`,{method:"DELETE"});
+  toast("Supplier deleted.");
+  await loadSuppliers();
+ }catch(error){toast(error.message);}
+}
+
+/* PRODUCTS */
+
+async function loadProducts(){
+ try{
+  const data=await api("/api/products");
+  productCache=Array.isArray(data)?data:[];
+  updateCategoryFilter();
+  renderProducts();
+  renderDashboard();
+ }catch(e){
+  toast(e.message);
+ }
+}
+
+function updateCategoryFilter(){
+ const select=document.getElementById("productCategoryFilter");
+ if(!select)return;
+ const current=select.value;
+ const categories=[...new Set(productCache.map(p=>(p.category||"").trim()).filter(Boolean))].sort();
+ select.innerHTML='<option value="">All categories</option>'+
+  categories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
+ select.value=categories.includes(current)?current:"";
+}
+
+function renderProducts(){
+ const tbody=document.getElementById("productTable");
+ if(!tbody)return;
+
+ const search=(document.getElementById("productSearch")?.value||"").trim().toLowerCase();
+ const category=document.getElementById("productCategoryFilter")?.value||"";
+
+ const filtered=productCache.filter(p=>{
+  const searchable=[p.name,p.sku,p.category,p.supplier,p.description].join(" ").toLowerCase();
+  return searchable.includes(search)&&(!category||p.category===category);
+ });
+
+  const sortBy=document.getElementById("productSort")?.value||"created_desc";
+  filtered.sort((a,b)=>{
+   if(sortBy==="name_asc")return String(a.name||"").localeCompare(String(b.name||""),undefined,{sensitivity:"base",numeric:true});
+   if(sortBy==="stock_desc")return Number(b.stock_quantity||0)-Number(a.stock_quantity||0);
+   if(sortBy==="stock_asc")return Number(a.stock_quantity||0)-Number(b.stock_quantity||0);
+   if(sortBy==="price_desc")return Number(b.selling_price||0)-Number(a.selling_price||0);
+   if(sortBy==="price_asc")return Number(a.selling_price||0)-Number(b.selling_price||0);
+   return new Date(b.created_at||0)-new Date(a.created_at||0);
+  });
+
+ tbody.innerHTML=filtered.map(p=>`
+  <tr>
+   <td><strong>${escapeHTML(p.name)}</strong></td>
+   <td>${escapeHTML(p.sku||"—")}</td>
+   <td>${escapeHTML(p.category||"—")}</td>
+   <td>${currency(p.purchase_cost)}</td>
+   <td>${currency(p.selling_price)}</td>
+   <td>${Number(p.stock_quantity||0).toLocaleString("en-IN")}</td>
+   <td>
+    <div class="table-actions">
+      <button class="secondary" onclick="showProductDetails('${escapeHTML(p.id)}')">View</button>
+     <button class="secondary" onclick="showProductModal('${escapeHTML(p.id)}')">Edit</button>
+     <button class="secondary" onclick="duplicateProduct('${escapeHTML(p.id)}')">Duplicate</button>
+     <button class="secondary" onclick="deleteProduct('${escapeHTML(p.id)}')">Request archive</button>
+    </div>
+   </td>
+  </tr>
+ `).join("")||`<tr><td colspan="7" class="empty-cell">${productCache.length?"No matching products found.":"No products yet. Add your first item."}</td></tr>`;
+
+ document.getElementById("recentProducts").innerHTML=productCache.slice(0,5).map(p=>`
+  <tr><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.sku||"—")}</td><td>${p.stock_quantity||0}</td><td>${currency(p.selling_price)}</td></tr>
+ `).join("")||`<tr><td colspan="4" class="empty-cell">Your catalogue is empty.</td></tr>`;
+}
+
+function renderDashboard(){
+ const count=productCache.length;
+  const totals=dashboardData?.totals||{};
+  const stock=totals.stock_units??productCache.reduce((s,p)=>s+(Number(p.stock_quantity)||0),0);
+  const moneyValue=value=>value===null||value===undefined?"—":currency(value);
+  document.getElementById("metricProducts").textContent=totals.products??count;
+  document.getElementById("metricSales").textContent=totals.sales_count??0;
+  document.getElementById("metricRevenue").textContent=moneyValue(totals.revenue);
+  document.getElementById("metricPurchases").textContent=moneyValue(totals.purchases);
+  document.getElementById("metricExpenses").textContent=moneyValue(totals.expenses);
+  document.getElementById("metricGrossProfit").textContent=moneyValue(totals.gross_profit);
+  document.getElementById("metricProfit").textContent=moneyValue(totals.net_profit);
+  document.getElementById("metricInventoryValue").textContent=moneyValue(totals.inventory_value);
+  document.getElementById("grossProfitFoot").textContent=totals.gross_profit_complete?"Based on recorded sale costs":"Unavailable for sales without a cost snapshot";
+  document.getElementById("netProfitFoot").textContent=totals.net_profit===null?"Unavailable until every sale has a cost snapshot":"Gross profit less tracked expenses";
+ const chart=document.getElementById("inventoryChart");
+  chart.innerHTML=`<div style="width:100%;align-self:center"><div style="font-size:13px;color:var(--muted);margin-bottom:8px">Units in stock</div><strong style="font:800 30px Manrope">${stock.toLocaleString("en-IN")}</strong><div style="font-size:12px;margin-top:12px">Inventory value: <strong>${moneyValue(totals.inventory_value)}</strong></div></div>`;
+  renderDashboardTables();
+}
+
+async function loadDashboard(){
+  try{
+    dashboardData=await api("/api/dashboard");
+    renderDashboard();
+  }catch(error){toast("Dashboard data could not be loaded: "+error.message);}
+}
+
+function renderDashboardTables(){
+  const lowBody=document.getElementById("lowStockTable");
+  if(lowBody){
+    const rows=dashboardData?.low_stock_products||[];
+    lowBody.innerHTML=rows.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.sku||"—")}</td><td>${Number(p.stock_quantity||0)}</td></tr>`).join("")||`<tr><td colspan="3">No low-stock products.</td></tr>`;
+  }
+  const monthBody=document.getElementById("monthlyTable");
+  if(monthBody){
+    const rows=(dashboardData?.monthly||[]).slice(-6);
+    monthBody.innerHTML=rows.map(m=>`<tr><td>${escapeHTML(m.month)}</td><td>${currency(m.revenue)}</td><td>${currency(m.purchases)}</td><td>${currency(m.expenses)}</td></tr>`).join("")||`<tr><td colspan="4">No monthly records yet.</td></tr>`;
+    const trend=document.getElementById("monthlyTrend");
+    const maximum=Math.max(1,...rows.flatMap(m=>[Number(m.revenue)||0,Number(m.expenses)||0]));
+    trend.innerHTML=rows.map(m=>{
+      const revenue=Math.max(0,Number(m.revenue)||0);
+      const expenses=Math.max(0,Number(m.expenses)||0);
+      const revenueHeight=Math.max(3,revenue/maximum*100);
+      const expenseHeight=Math.max(3,expenses/maximum*100);
+      return `<div class="trend-month" title="${escapeHTML(m.month)}"><div class="trend-bars"><span class="trend-bar revenue" style="height:${revenueHeight}%" title="Revenue ${currency(revenue)}"></span><span class="trend-bar expense" style="height:${expenseHeight}%" title="Expenses ${currency(expenses)}"></span></div>${escapeHTML(m.month.slice(-2))}</div>`;
+    }).join("")||`<span class="metric-foot">No monthly transactions to chart yet.</span>`;
+  }
+  const yearBody=document.getElementById("yearlyTable");
+  if(yearBody){
+    const rows=dashboardData?.yearly||[];
+    yearBody.innerHTML=rows.map(item=>`<tr><td>${escapeHTML(item.year)}</td><td>${currency(item.revenue)}</td><td>${currency(item.purchases)}</td><td>${currency(item.expenses)}</td><td>${item.net_profit===null?"Unavailable":currency(item.net_profit)}</td></tr>`).join("")||`<tr><td colspan="5">No yearly transactions yet.</td></tr>`;
+  }
+  const insightList=document.getElementById("businessInsights");
+  if(insightList){
+    const insights=dashboardData?.insights||[];
+    insightList.innerHTML=insights.map(item=>`<li>${escapeHTML(item)}</li>`).join("")||"<li>No current alerts from recorded business data.</li>";
+  }
+  const activityBody=document.getElementById("dashboardActivity");
+  if(activityBody){
+    const rows=dashboardData?.recent_activity||[];
+    activityBody.innerHTML=rows.map(item=>`<tr><td>${escapeHTML(item.action)}</td><td>${displayDate(item.created_at)}</td></tr>`).join("")||`<tr><td colspan="2">No activity recorded.</td></tr>`;
+  }
+}
+
+function showProductModal(productId=null){
+ const product=productId?productCache.find(p=>p.id===productId):null;
+ if(productId&&!product){toast("Product not found.");return;}
+ editingProductId=product?product.id:null;
+
+ document.getElementById("modalRoot").innerHTML=`
+  <div class="modal-back" onclick="if(event.target===this)closeModal()">
+   <div class="modal">
+    <div class="modal-head">
+     <h3>${product?"Edit product":"Add product"}</h3>
+     <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="form-grid">
+     <div class="field"><label>Product name *</label><input id="pName" required value="${escapeHTML(product?.name||"")}"></div>
+     <div class="field"><label>SKU</label><input id="pSku" value="${escapeHTML(product?.sku||"")}"></div>
+     <div class="field"><label>Category</label><input id="pCategory" value="${escapeHTML(product?.category||"")}" placeholder="Capacitors, ICs…"></div>
+     <div class="field"><label>Supplier</label><input id="pSupplier" value="${escapeHTML(product?.supplier||"")}"></div>
+     <div class="field"><label>Purchase cost/unit (₹)</label><input id="pCost" type="number" min="0" step="0.01" value="${Number(product?.purchase_cost||0)}"></div>
+     <div class="field"><label>Selling price/unit (₹)</label><input id="pPrice" type="number" min="0" step="0.01" value="${Number(product?.selling_price||0)}"></div>
+     <div class="field"><label>Shipping total (₹)</label><input id="pShip" type="number" min="0" step="0.01" value="${Number(product?.shipping_cost||0)}"></div>
+     <div class="field"><label>Customs total (₹)</label><input id="pCustoms" type="number" min="0" step="0.01" value="${Number(product?.customs_cost||0)}"></div>
+     <div class="field"><label>Other costs (₹)</label><input id="pOther" type="number" min="0" step="0.01" value="${Number(product?.other_costs||0)}"></div>
+     <div class="field"><label>Stock quantity</label><input id="pStock" type="number" min="0" step="1" value="${Number(product?.stock_quantity||0)}"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea id="pDescription" rows="3">${escapeHTML(product?.description||"")}</textarea></div>
+    <button class="primary" style="width:100%" onclick="saveProduct()">${product?"Save changes":"Save product"}</button>
+   </div>
+  </div>`;
+ setSupplierSuggestions("pSupplier");
+}
+
+function closeModal(){
+ document.getElementById("modalRoot").innerHTML="";
+ editingProductId=null;
+ editingSupplierId=null;
+}
+
+async function showProductDetails(productId){
+ try{
+  const p=await api("/api/products/"+encodeURIComponent(productId));
+  document.getElementById("modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>${escapeHTML(p.name)}</h3><button class="close-btn" onclick="closeModal()">×</button></div><p><strong>SKU:</strong> ${escapeHTML(p.sku||"—")}</p><p><strong>Category:</strong> ${escapeHTML(p.category||"—")}</p><p><strong>Supplier:</strong> ${escapeHTML(p.supplier||"—")}</p><p><strong>Stock:</strong> ${Number(p.stock_quantity||0)}</p><p><strong>Purchase cost/unit:</strong> ${currency(p.purchase_cost)}</p><p><strong>Landed cost/unit:</strong> ${p.landed_cost_per_unit===null||p.landed_cost_per_unit===undefined?"Not recorded":currency(p.landed_cost_per_unit)}</p><p><strong>Selling price:</strong> ${currency(p.selling_price)}</p><p>${escapeHTML(p.description||"")}</p></div></div>`;
+ }catch(error){toast(error.message);}
+}
+
+async function saveProduct(){
+ const name=document.getElementById("pName").value.trim();
+ if(!name){toast("Product name is required.");return;}
+
+ const payload={
+  name,
+  sku:document.getElementById("pSku").value.trim()||null,
+  category:document.getElementById("pCategory").value.trim()||null,
+  supplier:document.getElementById("pSupplier").value.trim()||null,
+  description:document.getElementById("pDescription").value.trim()||null,
+  purchase_cost:Number(document.getElementById("pCost").value||0),
+  selling_price:Number(document.getElementById("pPrice").value||0),
+  shipping_cost:Number(document.getElementById("pShip").value||0),
+  customs_cost:Number(document.getElementById("pCustoms").value||0),
+  other_costs:Number(document.getElementById("pOther").value||0),
+  stock_quantity:Number(document.getElementById("pStock").value||0)
+ };
+
+ try{
+  if(editingProductId){
+   await api("/api/products/"+encodeURIComponent(editingProductId),{
+    method:"PUT",
+    body:JSON.stringify(payload)
+   });
+   toast("Product updated successfully.");
+  }else{
+   await api("/api/products",{
+    method:"POST",
+    body:JSON.stringify(payload)
+   });
+   toast("Product added successfully.");
+  }
+  closeModal();
+  await loadProducts();
+ }catch(e){
+  toast(e.message);
+ }
+}
+
+async function duplicateProduct(id){
+ const original=productCache.find(p=>p.id===id);
+ if(!original){toast("Product not found.");return;}
+ const baseSku=original.sku?original.sku.slice(0,90)+"-COPY":null;
+ let duplicateSku=baseSku;
+ let suffix=2;
+ while(duplicateSku&&productCache.some(p=>String(p.sku||"").toLowerCase()===duplicateSku.toLowerCase())){
+  duplicateSku=original.sku.slice(0,Math.max(1,97-String(suffix).length))+`-C${suffix++}`;
+ }
+ const payload={
+  name:(original.name||"Product").slice(0,192)+" (Copy)",
+  sku:duplicateSku,
+  category:original.category||null,
+  supplier:original.supplier||null,
+  description:original.description||null,
+  purchase_cost:Number(original.purchase_cost||0),
+  selling_price:Number(original.selling_price||0),
+  shipping_cost:Number(original.shipping_cost||0),
+  customs_cost:Number(original.customs_cost||0),
+  other_costs:Number(original.other_costs||0),
+  stock_quantity:0
+ };
+ try{
+  await api("/api/products",{method:"POST",body:JSON.stringify(payload)});
+  toast("Product duplicated. New stock starts at zero.");
+  await loadProducts();
+ }catch(e){
+  toast(e.message);
+ }
+}
+
+async function deleteProduct(id){
+ const product=productCache.find(p=>p.id===id);
+ if(!product){toast("Product not found.");return;}
+ if(!confirm(`Request owner approval to archive "${product.name}"?`))return;
+ try{
+  await api("/api/approvals",{
+   method:"POST",
+   body:JSON.stringify({action:"archive_product",details:{product_id:id}})
+  });
+  toast("Archive request sent to the Approval Center.");
+  navigate("approvals");
+ }catch(e){
+  toast(e.message);
+ }
+}
+
+function exportProducts(){
+ if(!productCache.length){toast("There are no products to export.");return;}
+ const columns=["name","sku","category","supplier","purchase_cost","selling_price","shipping_cost","customs_cost","other_costs","stock_quantity","description"];
+  const quote=value=>{
+   let text=String(value??"");
+   if(/^[\s]*[=+@]/.test(text)||/^[\s]*-/.test(text))text="'"+text;
+   return '"'+text.replace(/"/g,'""')+'"';
+  };
+ const csv=[columns.join(","),...productCache.map(p=>columns.map(c=>quote(p[c])).join(","))].join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="importprofit-products.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+ toast("Product CSV exported.");
+}
+
+function parseCsv(text){
+ const rows=[];let row=[];let value="";let quoted=false;
+ text=String(text).replace(/^\uFEFF/,"");
+ for(let i=0;i<text.length;i++){
+  const char=text[i];
+  if(quoted){
+   if(char==='"'&&text[i+1]==='"'){value+='"';i++;}
+   else if(char==='"')quoted=false;
+   else value+=char;
+  }else if(char==='"'&&value==="")quoted=true;
+  else if(char===","){row.push(value);value="";}
+  else if(char==="\n"||char==="\r"){
+   if(char==="\r"&&text[i+1]==="\n")i++;
+   row.push(value);value="";
+   if(row.some(cell=>cell.trim()))rows.push(row);
+   row=[];
+  }else value+=char;
+ }
+ if(quoted)throw new Error("The CSV contains an unclosed quoted field.");
+ row.push(value);if(row.some(cell=>cell.trim()))rows.push(row);
+ return rows;
+}
+
+async function importProductsCsv(event){
+ const input=event.target;const file=input.files?.[0];
+ if(!file)return;
+ try{
+  if(file.size>5*1024*1024)throw new Error("CSV files must be 5 MB or smaller.");
+  const rows=parseCsv(await file.text());
+  if(rows.length<2)throw new Error("The CSV needs a header row and at least one product.");
+  const headers=rows[0].map(h=>h.trim().toLowerCase().replace(/[\\s-]+/g,"_"));
+  const nameIndex=headers.findIndex(h=>["name","product_name"].includes(h));
+  if(nameIndex<0)throw new Error("The CSV must include a name or product_name column.");
+  const numberFields=["purchase_cost","selling_price","shipping_cost","customs_cost","other_costs","stock_quantity"];
+  const products=rows.slice(1).map((cells,index)=>{
+   const record={};headers.forEach((header,i)=>record[header]=cells[i]??"");
+   const name=String(record.name??record.product_name??"").trim();
+   if(!name)throw new Error(`Row ${index+2}: product name is required.`);
+   const product={name};
+   for(const key of ["sku","category","description","supplier"]){product[key]=String(record[key]??"").trim()||null;}
+   for(const key of numberFields){
+    const raw=String(record[key]??"").trim();
+    const parsed=raw===""?0:Number(raw);
+    if(!Number.isFinite(parsed)||parsed<0)throw new Error(`Row ${index+2}: ${key} must be a non-negative number.`);
+    if(key==="stock_quantity"&&!Number.isInteger(parsed))throw new Error(`Row ${index+2}: stock_quantity must be a whole number.`);
+    product[key]=parsed;
+   }
+   return product;
+  });
+  if(products.length>1000)throw new Error("A CSV import can contain at most 1,000 products.");
+  const result=await api("/api/products/import",{method:"POST",body:JSON.stringify(products)});
+  await loadProducts();
+  toast(`${Array.isArray(result)?result.length:products.length} products imported.`);
+ }catch(error){toast(error.message||"Unable to import this CSV.");}
+ finally{input.value="";}
+}
+
+/* FINANCE */
+async function runLanded(){
+ try{
+ const data=await api("/api/finance/landed-cost",{method:"POST",body:JSON.stringify({
+ product_cost:Number(document.getElementById("fcCost").value),shipping:Number(document.getElementById("fcShipping").value),
+ customs_duty:Number(document.getElementById("fcDuty").value),taxes:Number(document.getElementById("fcTax").value),
+ other_costs:Number(document.getElementById("fcOther").value),quantity:Number(document.getElementById("fcQty").value)
+ })});
+ document.getElementById("landedResult").innerHTML=`<div class="result-box">Total landed cost: <strong>${currency(data.total_landed_cost)}</strong><br>Cost per unit: <strong>${currency(data.landed_cost_per_unit)}</strong><br>Quantity: ${data.quantity}</div>`;
+ }catch(e){toast(e.message);}
+}
+async function runSellingPrice(){
+ try{
+ const data=await api("/api/finance/selling-price",{method:"POST",body:JSON.stringify({
+ cost_per_unit:Number(document.getElementById("spCost").value),
+ target_margin_percent:Number(document.getElementById("spMargin").value)
+ })});
+ document.getElementById("sellingResult").innerHTML=`<div class="result-box">Recommended selling price: <strong>${currency(data.recommended_selling_price)}</strong><br>Profit/unit: <strong>${currency(data.expected_profit_per_unit)}</strong><br>Target margin: ${data.target_margin_percent}%</div>`;
+ }catch(e){toast(e.message);}
+}
+async function runProfit(){
+ try{
+  const data=await api("/api/finance/profit",{method:"POST",body:JSON.stringify({
+   cost_per_unit:Number(document.getElementById("profitCost").value),
+   selling_price:Number(document.getElementById("profitPrice").value),
+   quantity:Number(document.getElementById("profitQty").value)
+  })});
+  document.getElementById("profitResult").innerHTML=`<div class="result-box">Profit per unit: <strong>${currency(data.profit_per_unit)}</strong><br>Total profit: <strong>${currency(data.total_profit)}</strong><br>Margin: ${data.margin_percent}% · Markup: ${data.markup_percent===null?"n/a":data.markup_percent+"%"}</div>`;
+ }catch(error){toast(error.message);}
+}
+async function runBreakEven(){
+ try{
+ const data=await api("/api/finance/break-even",{method:"POST",body:JSON.stringify({
+ fixed_costs:Number(document.getElementById("beFixed").value),
+ selling_price:Number(document.getElementById("bePrice").value),
+ variable_cost_per_unit:Number(document.getElementById("beVariable").value)
+ })});
+ document.getElementById("breakEvenResult").innerHTML=`<div class="result-box">Break-even units: <strong>${data.break_even_units??"Not possible"}</strong><br>Break-even revenue: <strong>${currency(data.break_even_revenue||0)}</strong></div>`;
+ }catch(e){toast(e.message);}
+}
+
+/* FINANCIAL RECORDS */
+function renderFinancialProductOptions(){
+ const options=productCache.map(p=>`<option value="${escapeHTML(p.id)}">${escapeHTML(p.name)}${p.sku?" · "+escapeHTML(p.sku):""}</option>`).join("");
+ for(const id of ["saleProduct","purchaseProduct"]){
+  const select=document.getElementById(id);
+  if(select)select.innerHTML=options||`<option value="">Add a product first</option>`;
+ }
+}
+
+function displayDate(value){
+ return value?new Date(value).toLocaleDateString("en-IN"):"—";
+}
+
+async function loadFinancialRecords(){
+ try{
+  renderFinancialProductOptions();
+  const [sales,purchases,expenses]=await Promise.all([
+   api("/api/sales"),api("/api/purchases"),api("/api/expenses")
+  ]);
+  expenseCache=expenses||[];
+  const names=new Map(productCache.map(p=>[String(p.id),p.name]));
+  document.getElementById("salesTable").innerHTML=(sales||[]).slice(0,20).map(s=>`<tr><td>${displayDate(s.sale_date)}</td><td>${escapeHTML(names.get(String(s.product_id))||"Product")}</td><td>${Number(s.quantity||0)}</td><td>${currency(s.total_amount)}</td><td>${s.gross_profit===null||s.gross_profit===undefined?"—":currency(s.gross_profit)}</td></tr>`).join("")||`<tr><td colspan="5">No sales recorded.</td></tr>`;
+  document.getElementById("purchasesTable").innerHTML=(purchases||[]).slice(0,20).map(p=>`<tr><td>${displayDate(p.purchase_date)}</td><td>${escapeHTML(names.get(String(p.product_id))||"Product")}</td><td>${Number(p.quantity||0)}</td><td>${currency(Number(p.purchase_cost||0)+Number(p.shipping_cost||0)+Number(p.customs_cost||0)+Number(p.other_costs||0))}</td></tr>`).join("")||`<tr><td colspan="4">No purchases recorded.</td></tr>`;
+  document.getElementById("expensesTable").innerHTML=expenseCache.slice(0,20).map(e=>`<tr><td>${displayDate(e.expense_date)}</td><td>${escapeHTML(e.category)}</td><td>${escapeHTML(e.description||"")}</td><td>${currency(e.amount)}</td><td><div class="table-actions"><button class="secondary" onclick="editExpense('${escapeHTML(e.id)}')">Edit</button><button class="secondary" onclick="deleteExpense('${escapeHTML(e.id)}')">Delete</button></div></td></tr>`).join("")||`<tr><td colspan="5">No expenses recorded.</td></tr>`;
+ }catch(error){toast("Financial records could not be loaded: "+error.message);}
+}
+
+async function saveSale(){
+ const product_id=document.getElementById("saleProduct").value;
+ const quantity=Number(document.getElementById("saleQty").value);
+ const unit_price=Number(document.getElementById("salePrice").value);
+ if(!product_id){toast("Add a product before recording a sale.");return;}
+ if(!Number.isInteger(quantity)||quantity<=0||!Number.isFinite(unit_price)||unit_price<0){toast("Enter a valid quantity and unit price.");return;}
+ const date=document.getElementById("saleDate").value;
+ const button=document.querySelector("#salesPanel button.primary");
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ try{
+  const transaction={product_id,quantity,unit_price,sale_date:date?`${date}T00:00:00Z`:null};
+  const idempotency_key=await getTransactionRequestKey("sale",transaction);
+  await api("/api/sales",{method:"POST",body:JSON.stringify({...transaction,idempotency_key})});
+  clearTransactionRequestKey(idempotency_key);
+  toast("Sale recorded and stock updated.");
+  await Promise.all([loadProducts(),loadDashboard(),loadFinancialRecords()]);
+ }catch(error){toast(error.message);}
+ finally{if(button)button.disabled=false;}
+}
+
+async function savePurchase(){
+ const product_id=document.getElementById("purchaseProduct").value;
+ const quantity=Number(document.getElementById("purchaseQty").value);
+ const purchase_cost=Number(document.getElementById("purchaseCost").value);
+ const shipping_cost=Number(document.getElementById("purchaseShipping").value);
+ const customs_cost=Number(document.getElementById("purchaseCustoms").value);
+ const other_costs=Number(document.getElementById("purchaseOther").value);
+ if(!product_id){toast("Add a product before recording a purchase.");return;}
+ if(!Number.isInteger(quantity)||quantity<=0||[purchase_cost,shipping_cost,customs_cost,other_costs].some(n=>!Number.isFinite(n)||n<0)){toast("Enter a valid quantity and non-negative costs.");return;}
+ const date=document.getElementById("purchaseDate").value;
+ const button=document.querySelector("#purchasesPanel button.primary");
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ try{
+  const transaction={product_id,quantity,purchase_cost,shipping_cost,customs_cost,other_costs,supplier:document.getElementById("purchaseSupplier").value.trim(),purchase_date:date?`${date}T00:00:00Z`:null};
+  const idempotency_key=await getTransactionRequestKey("purchase",transaction);
+  await api("/api/purchases",{method:"POST",body:JSON.stringify({...transaction,idempotency_key})});
+  clearTransactionRequestKey(idempotency_key);
+  toast("Purchase recorded and stock updated.");
+  await Promise.all([loadProducts(),loadDashboard(),loadFinancialRecords()]);
+ }catch(error){toast(error.message);}
+ finally{if(button)button.disabled=false;}
+}
+
+const pendingTransactionKeys=new Map();
+const pendingTransactionLocations=new Map();
+function transactionStorageKey(type,fingerprint){
+ return `importprofit.pending.${session?.user?.id||"signed-out"}.${type}.${fingerprint}`;
+}
+async function getTransactionRequestKey(type,payload){
+ const serialized=JSON.stringify(payload);
+ let fingerprint=serialized;
+ let persistFingerprint=false;
+ try{
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(serialized));
+  fingerprint=Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,"0")).join("");
+  persistFingerprint=true;
+ }catch{}
+
+ const storageKey=transactionStorageKey(type,fingerprint);
+ const cached=pendingTransactionKeys.get(storageKey);
+ if(cached?.fingerprint===fingerprint){
+  pendingTransactionLocations.set(cached.key,storageKey);
+  return cached.key;
+ }
+ if(persistFingerprint){
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(storageKey)||"null");
+   if(saved?.fingerprint===fingerprint&&typeof saved.key==="string"){
+    pendingTransactionKeys.set(storageKey,saved);
+    pendingTransactionLocations.set(saved.key,storageKey);
+    return saved.key;
+   }
+  }catch{}
+ }
+
+ const key=crypto.randomUUID();
+ const value={fingerprint,key};
+ pendingTransactionKeys.set(storageKey,value);
+ pendingTransactionLocations.set(key,storageKey);
+ if(persistFingerprint){
+  try{sessionStorage.setItem(storageKey,JSON.stringify(value));}catch{}
+ }
+ return key;
+}
+function clearTransactionRequestKey(key){
+ const storageKey=pendingTransactionLocations.get(key);
+ if(!storageKey)return;
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(storageKey)||"null");
+  if(saved?.key===key)sessionStorage.removeItem(storageKey);
+ }catch{}
+ if(pendingTransactionKeys.get(storageKey)?.key===key)pendingTransactionKeys.delete(storageKey);
+ pendingTransactionLocations.delete(key);
+}
+
+async function saveExpense(){
+ const category=document.getElementById("expenseCategory").value.trim();
+ const amount=Number(document.getElementById("expenseAmount").value);
+ if(!category||!Number.isFinite(amount)||amount<0){toast("Enter a category and valid amount.");return;}
+ const date=document.getElementById("expenseDate").value;
+ try{
+  await api("/api/expenses",{method:"POST",body:JSON.stringify({category,amount,description:document.getElementById("expenseDescription").value.trim(),expense_date:date?`${date}T00:00:00Z`:null})});
+  document.getElementById("expenseCategory").value="";
+  document.getElementById("expenseAmount").value="0";
+  document.getElementById("expenseDescription").value="";
+  toast("Expense recorded.");
+  await Promise.all([loadDashboard(),loadFinancialRecords()]);
+ }catch(error){toast(error.message);}
+}
+
+async function deleteExpense(id){
+ if(!confirm("Delete this expense record?"))return;
+ try{
+  await api("/api/expenses/"+encodeURIComponent(id),{method:"DELETE"});
+  toast("Expense deleted.");
+  await Promise.all([loadDashboard(),loadFinancialRecords()]);
+ }catch(error){toast(error.message);}
+}
+
+function editExpense(id){
+ const expense=expenseCache.find(e=>String(e.id)===String(id));
+ if(!expense){toast("Expense record not found.");return;}
+ const date=expense.expense_date?String(expense.expense_date).slice(0,10):"";
+ document.getElementById("modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>Edit expense</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="field"><label for="editExpenseCategory">Category</label><input id="editExpenseCategory" maxlength="100" value="${escapeHTML(expense.category)}"></div><div class="field"><label for="editExpenseAmount">Amount</label><input id="editExpenseAmount" type="number" min="0" step="0.01" value="${Number(expense.amount||0)}"></div><div class="field"><label for="editExpenseDate">Date</label><input id="editExpenseDate" type="date" value="${escapeHTML(date)}"></div><div class="field"><label for="editExpenseDescription">Description</label><input id="editExpenseDescription" maxlength="1000" value="${escapeHTML(expense.description||"")}"></div><button class="primary" onclick="saveExpenseEdit('${escapeHTML(expense.id)}')">Save changes</button></div></div>`;
+}
+
+async function saveExpenseEdit(id){
+ const category=document.getElementById("editExpenseCategory").value.trim();
+ const amount=Number(document.getElementById("editExpenseAmount").value);
+ const date=document.getElementById("editExpenseDate").value;
+ if(!category||!Number.isFinite(amount)||amount<0||!date){toast("Enter a category, valid amount, and date.");return;}
+ try{
+  await api("/api/expenses/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify({category,amount,expense_date:`${date}T00:00:00Z`,description:document.getElementById("editExpenseDescription").value.trim()})});
+  closeModal();toast("Expense updated.");await Promise.all([loadDashboard(),loadFinancialRecords()]);
+ }catch(error){toast(error.message);}
+}
+
+/* AGENTS */
+function selectAgent(name,preserveConversation=false){
+ if(!preserveConversation&&selectedAgent!==name&&activeConversationId)newConversation();
+ selectedAgent=name;
+ document.getElementById("centralBtn").classList.toggle("active",name==="central_assistant");
+ document.getElementById("websiteBtn").classList.toggle("active",name==="website_operations");
+ document.getElementById("financeBtn").classList.toggle("active",name==="financial_advisor");
+}
+function openAgent(name){navigate("agents",null,name);}
+function newConversation(){
+ activeConversationId=null;
+ const select=document.getElementById("conversationSelect");if(select)select.value="";
+ const box=document.getElementById("chatBox");
+ if(box)box.innerHTML='<div class="message agent">New conversation. Ask about your recorded business information.</div>';
+}
+async function loadConversations(){
+ try{
+  conversationCache=await api("/api/ai/conversations");
+  const select=document.getElementById("conversationSelect");
+  const selected=activeConversationId||"";
+  select.innerHTML='<option value="">New conversation</option>'+conversationCache.map(c=>`<option value="${escapeHTML(c.id)}">${escapeHTML(c.title)} · ${escapeHTML(c.agent.replaceAll("_"," "))}</option>`).join("");
+  select.value=selected;
+ }catch(error){toast("Chat history could not be loaded: "+error.message);}
+}
+async function loadConversation(id){
+ if(!id){newConversation();return;}
+ try{
+  const conversation=conversationCache.find(c=>String(c.id)===String(id));
+  if(!conversation)throw new Error("Conversation not found.");
+  const messages=await api("/api/ai/conversations/"+encodeURIComponent(id)+"/messages");
+  activeConversationId=id;
+  selectAgent(conversation.agent,true);
+  const box=document.getElementById("chatBox");box.innerHTML="";
+  (messages||[]).forEach(m=>addMessage(m.content,m.role==="user"?"user":"agent"));
+ }catch(error){toast(error.message);}
+}
+function addMessage(text,type){
+ const box=document.getElementById("chatBox");
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+async function sendChat(){
+ const input=document.getElementById("chatInput");
+ const message=input.value.trim();
+ if(!message)return;
+ input.value="";
+ addMessage(message,"user");
+ const thinking=document.createElement("div");
+ thinking.className="message agent";
+ thinking.textContent="Thinking…";
+ const box=document.getElementById("chatBox");
+ box.appendChild(thinking);
+ box.scrollTop=box.scrollHeight;
+ try{
+  const result=await api("/api/agents/chat",{method:"POST",body:JSON.stringify({agent:selectedAgent,message,conversation_id:activeConversationId})});
+  activeConversationId=result.conversation_id||activeConversationId;
+ thinking.textContent=result.reply||result.error||"No response.";
+  await loadConversations();
+ }catch(e){thinking.textContent="Error: "+e.message;}
+}
+
+/* APPROVALS */
+async function loadApprovals(){
+ try{
+ const data=await api("/api/approvals");
+ document.getElementById("approvalTable").innerHTML=(data||[]).map(a=>`<tr>
+ <td>${escapeHTML(a.action)}</td><td>${escapeHTML(JSON.stringify(a.details||{}))}</td>
+ <td><span class="status ${escapeHTML(a.status)}">${escapeHTML(a.status)}</span></td>
+ <td>${escapeHTML(a.requested_by||"Unknown")}</td><td>${a.created_at?new Date(a.created_at).toLocaleDateString():"—"}</td>
+ <td>${escapeHTML(a.execution_status||"not_started")}</td>
+ <td><button class="secondary" onclick="showApprovalHistory('${escapeHTML(a.id)}')">History</button> ${a.status==="pending"?`<button class="secondary" onclick="decideApproval('${escapeHTML(a.id)}','approved')">Approve</button> <button class="secondary" onclick="decideApproval('${escapeHTML(a.id)}','rejected')">Reject</button>`:"—"}</td></tr>`).join("")||`<tr><td colspan="7">No approval requests yet.</td></tr>`;
+ }catch(e){toast(e.message);}
+}
+function showApprovalModal(){
+ document.getElementById("modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>Request approval</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="field"><label for="approvalAction">Action</label><input id="approvalAction" maxlength="200" placeholder="Describe the action requiring approval"></div><div class="field"><label for="approvalDetails">Details</label><textarea id="approvalDetails" rows="4" placeholder="Add relevant context"></textarea></div><button class="primary" onclick="submitApprovalRequest()">Submit request</button></div></div>`;
+}
+async function submitApprovalRequest(){
+ const action=document.getElementById("approvalAction").value.trim();
+ if(!action){toast("Describe the action requiring approval.");return;}
+ try{
+  await api("/api/approvals",{method:"POST",body:JSON.stringify({action,details:{notes:document.getElementById("approvalDetails").value.trim()}})});
+  closeModal();toast("Approval request created.");await loadApprovals();
+ }catch(error){toast(error.message);}
+}
+async function showApprovalHistory(id){
+ try{
+  const events=await api("/api/approvals/"+encodeURIComponent(id)+"/events");
+  const rows=(events||[]).map(e=>`<tr><td>${escapeHTML(e.event_type)}</td><td>${escapeHTML(e.actor_user_id||"System")}</td><td>${escapeHTML(displayDate(e.created_at))}</td></tr>`).join("")||`<tr><td colspan="3">No history recorded.</td></tr>`;
+  document.getElementById("modalRoot").innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-head"><h3>Approval history</h3><button class="close-btn" onclick="closeModal()">×</button></div><div class="table-wrap"><table><thead><tr><th>Event</th><th>Actor</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+ }catch(error){toast(error.message);}
+}
+async function decideApproval(id,status){
+ if(!confirm(`${status} this request?`))return;
+ try{
+  const result=await api("/api/approvals/"+id,{method:"PATCH",body:JSON.stringify({status})});
+   toast(result.execution_status==="succeeded"?"Product archived. Its financial and inventory history is preserved.":"Decision recorded. No external operation was run.");
+   await loadApprovals();
+   await loadProducts();
+   await loadDashboard();
+ }catch(e){toast(e.message);}
+}
+
+/* ACTIVITY */
+async function loadActivity(){
+ try{
+ const data=await api("/api/activity");
+ document.getElementById("activityTable").innerHTML=(data||[]).map(a=>`<tr>
+ <td>${escapeHTML(a.action)}</td><td>${escapeHTML(JSON.stringify(a.details||{}))}</td>
+ <td>${a.created_at?new Date(a.created_at).toLocaleString():"—"}</td></tr>`).join("")||`<tr><td colspan="3">No activity yet.</td></tr>`;
+ }catch(e){toast(e.message);}
+}
+
+/* WEBSITE OPERATIONS */
+async function loadWebsitePage(){
+ try{
+  const config=await api("/api/website/config");
+  document.getElementById("websiteUrl").value=config?.website_url||"";
+ }catch(error){toast("Website settings could not be loaded: "+error.message);}
+}
+async function saveWebsiteConfig(){
+ const url=document.getElementById("websiteUrl").value.trim();
+ if(!url){toast("Enter a website URL first.");return;}
+ const button=document.getElementById("saveWebsiteBtn");button.disabled=true;
+ try{
+  await api("/api/website/configure",{method:"POST",body:JSON.stringify({url})});
+  toast("Website address saved.");
+ }catch(error){toast(error.message);}
+ finally{button.disabled=false;}
+}
+async function checkWebsiteHealth(){
+ const url=document.getElementById("websiteUrl").value.trim();
+ if(!url){toast("Enter a website URL first.");return;}
+ const button=document.getElementById("checkWebsiteBtn");button.disabled=true;
+ const status=document.getElementById("websiteStatus");status.textContent="Checking website availability…";
+ try{
+  const result=await api("/api/website/health-check",{method:"POST",body:JSON.stringify({url})});
+  const state=result.status||"Unknown";
+  status.innerHTML=`<span class="status ${state==="Online"?"":"pending"}">${escapeHTML(state)}</span> ${escapeHTML(result.message||"")}`;
+ }catch(error){status.textContent=error.message;}
+ finally{button.disabled=false;}
+}
+
+/* AUTOMATION AND NOTIFICATIONS */
+const AUTOMATION_ITEMS=[
+ ["low_stock","Low stock alerts"],
+ ["daily_summary","Daily business summary"],
+ ["sales_summary","Sales summary"],
+ ["expense_summary","Expense summary"],
+ ["website_monitor","Website availability"],
+ ["approval_reminders","Pending approval reminders"]
+];
+async function loadAutomationPage(){
+ const table=document.getElementById("automationTable");
+ try{
+  const [settings,runs]=await Promise.all([api("/api/automations/settings"),api("/api/automations/runs")]);
+  table.innerHTML=AUTOMATION_ITEMS.map(([key,label])=>{
+   const setting=(settings||[]).find(item=>item.automation_key===key)||{};
+   const threshold=Number(setting.settings?.threshold??5);
+   return `<tr><td>${escapeHTML(label)}</td><td><input type="checkbox" id="automationEnabled_${key}" ${setting.enabled?"checked":""} aria-label="Enable ${escapeHTML(label)}"></td><td><select id="automationSchedule_${key}" aria-label="Schedule preference for ${escapeHTML(label)}"><option value="manual" ${!setting.schedule||setting.schedule==="manual"?"selected":""}>Manual</option><option value="hourly" ${setting.schedule==="hourly"?"selected":""}>Hourly preference</option><option value="daily" ${setting.schedule==="daily"?"selected":""}>Daily preference</option><option value="weekly" ${setting.schedule==="weekly"?"selected":""}>Weekly preference</option></select></td><td>${key==="low_stock"?`<label for="automationThreshold_${key}">At or below</label> <input id="automationThreshold_${key}" type="number" min="0" max="1000000" step="1" value="${Number.isInteger(threshold)&&threshold>=0?threshold:5}" aria-label="Low stock threshold"> units`:`<span class="metric-foot">Uses saved business records</span>`}</td><td><div class="table-actions"><button class="secondary" onclick="saveAutomationSetting('${key}')">Save</button><button class="primary" onclick="runAutomation('${key}')">Run now</button></div></td></tr>`;
+  }).join("");
+  document.getElementById("automationRunsTable").innerHTML=(runs||[]).map(run=>`<tr><td>${escapeHTML(run.automation_key||"")}</td><td>${escapeHTML(run.status||"")}</td><td>${escapeHTML(displayDate(run.started_at))}</td><td>${escapeHTML(JSON.stringify(run.result||{}))}</td></tr>`).join("")||`<tr><td colspan="4" class="empty-cell">No automation runs yet. Enable one above and run it manually.</td></tr>`;
+ }catch(error){
+  table.innerHTML=`<tr><td colspan="5" class="empty-cell">Automation settings unavailable: ${escapeHTML(error.message)}</td></tr>`;
+  document.getElementById("automationRunsTable").innerHTML=`<tr><td colspan="4" class="empty-cell">Apply the approved database migration to enable automation records.</td></tr>`;
+ }
+}
+async function saveAutomationSetting(key){
+ const enabled=document.getElementById("automationEnabled_"+key).checked;
+ const schedule=document.getElementById("automationSchedule_"+key).value;
+ const settings={};
+ if(key==="low_stock")settings.threshold=Number(document.getElementById("automationThreshold_"+key).value);
+ try{
+  await api("/api/automations/settings",{method:"PUT",body:JSON.stringify({automation_key:key,enabled,schedule,settings})});
+  toast("Automation preference saved. Scheduled execution still needs a cloud scheduler.");
+  await loadAutomationPage();
+ }catch(error){toast(error.message);}
+}
+async function runAutomation(key){
+ try{
+  const result=await api("/api/automations/run/"+encodeURIComponent(key),{method:"POST"});
+  toast(result.already_ran?"This automation already ran today.":"Automation finished.");
+  await Promise.all([loadAutomationPage(),loadNotifications()]);
+ }catch(error){toast(error.message);}
+}
+async function loadNotifications(){
+ const table=document.getElementById("notificationTable");
+ try{
+  const items=await api("/api/notifications");
+  table.innerHTML=(items||[]).map(item=>`<tr><td><strong>${escapeHTML(item.title||item.notification_type||"Notification")}</strong><br><span class="metric-foot">${escapeHTML(item.message||"")}</span></td><td>${escapeHTML(JSON.stringify(item.details||{}))}</td><td>${escapeHTML(displayDate(item.created_at))}</td><td><span class="status ${item.read_at?"":"pending"}">${item.read_at?"Read":"Unread"}</span></td><td>${item.read_at?"":`<button class="secondary" onclick="markNotificationRead('${escapeHTML(item.id)}')">Mark read</button>`}</td></tr>`).join("")||`<tr><td colspan="5" class="empty-cell">No notifications yet. Enable a monitor or run a business summary.</td></tr>`;
+ }catch(error){table.innerHTML=`<tr><td colspan="5" class="empty-cell">Notifications unavailable: ${escapeHTML(error.message)}</td></tr>`;}
+}
+async function markNotificationRead(id){
+ try{await api("/api/notifications/"+encodeURIComponent(id)+"/read",{method:"PATCH"});await loadNotifications();}
+ catch(error){toast(error.message);}
+}
+function loadSettings(){
+ document.getElementById("settingsAccount").textContent=session?.user?.email||"Not signed in";
+ checkAPI();
+}
+
+/* SEARCH AND FILTER EVENTS */
+document.addEventListener("DOMContentLoaded",()=>{
+ document.getElementById("productSearch").addEventListener("input",renderProducts);
+ document.getElementById("productCategoryFilter").addEventListener("change",renderProducts);
+ document.getElementById("productSort").addEventListener("change",renderProducts);
+});
+
+/* INIT */
+(async()=>{
+ const {data}=await sb.auth.getSession();
+ if(data.session){session=data.session;showApp();}
+ sb.auth.onAuthStateChange((_event,newSession)=>{
+  session=newSession;
+  if(newSession)showApp();
+ });
+})();
+
+async function resetPassword(){
+ const email=document.getElementById("email").value.trim();
+ const msg=document.getElementById("loginMessage");
+ if(!email){msg.textContent="Enter your email address first.";return;}
+ msg.textContent="Sending reset email...";
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+ if(error){msg.textContent=error.message;}
+ else{msg.textContent="Password reset email sent. Check your inbox.";}
+}
+</script>
+</body>
+</html>

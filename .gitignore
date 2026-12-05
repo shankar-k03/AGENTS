@@ -1,0 +1,27 @@
+# Environment files may contain backend credentials or public deployment URLs.
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+BACKEND.ENV
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend build and dependencies
+frontend/node_modules/
+frontend/dist/
+
+# Local tooling and logs
+.vscode/
+.idea/
+Microsoft/
+*.log
+Thumbs.db
+.DS_Store

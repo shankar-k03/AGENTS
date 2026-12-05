@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f5f0">
+  <title>ImportProfit AI — Business Command Desk</title>
+  <meta name="description" content="Private business intelligence platform for electronic spare parts import operations.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="STYLE.CSS">
+</head>
+
+<body>
+  <!-- LOGIN SCREEN -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="brand-mark">IP</div>
+        <div>
+          <strong>ImportProfit</strong>
+          <small>BUSINESS INTELLIGENCE</small>
+        </div>
+      </div>
+
+      <div class="auth-hero">
+        <p class="eyebrow light-eyebrow">YOUR PRIVATE BUSINESS DESK</p>
+        <h1>Know your numbers.<br><span>Make your next move.</span></h1>
+        <p class="auth-hero-copy">
+          A smarter way to manage import costs, pricing, inventory,
+          and your business website — with two AI agents working alongside you.
+        </p>
+
+        <div class="auth-illustration" aria-hidden="true">
+          <div class="illustration-grid"></div>
+          <div class="illustration-card illustration-card-main">
+            <div class="illustration-label">IMPORT ANALYSIS</div>
+            <div class="illustration-amount">₹28,450</div>
+            <div class="illustration-sub">Total landed cost</div>
+            <div class="illustration-chart">
+              <span style="height:34%"></span>
+              <span style="height:46%"></span>
+              <span style="height:39%"></span>
+              <span style="height:63%"></span>
+              <span style="height:55%"></span>
+              <span style="height:80%"></span>
+              <span style="height:70%"></span>
+              <span style="height:96%"></span>
+            </div>
+          </div>
+          <div class="illustration-card illustration-card-float">
+            <div class="float-dot"></div>
+            <span>Profit forecast</span>
+            <strong>+24.8%</strong>
+          </div>
+        </div>
+
+        <div class="auth-bottom-note">
+          <span class="auth-circle"></span>
+          Built for independent import businesses
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-form-wrapper">
+        <div class="mobile-brand auth-brand">
+          <div class="brand-mark">IP</div>
+          <div>
+            <strong>ImportProfit</strong>
+            <small>BUSINESS INTELLIGENCE</small>
+          </div>
+        </div>
+
+        <div class="auth-heading">
+          <p class="eyebrow">PRIVATE WORKSPACE</p>
+          <h2 id="authHeading">Welcome back.</h2>
+          <p id="authSubheading">Sign in to access your business command desk.</p>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+
+          <label for="authPassword">Password</label>
+          <div class="password-field">
+            <input id="authPassword" type="password" placeholder="Enter your password" autocomplete="current-password" minlength="8" required>
+            <button type="button" id="togglePassword" class="password-toggle" aria-label="Show password">Show</button>
+          </div>
+
+          <div id="authMessage" class="form-message" role="status"></div>
+
+          <button type="submit" class="button button-primary auth-submit" id="authSubmit">
+            <span id="authSubmitText">Sign in</span>
+            <span>↗</span>
+          </button>
+        </form>
+
+        <div class="auth-extra">
+          <button type="button" id="forgotPassword" class="text-button">Forgot password?</button>
+          <span id="authModeHint">Private account · Authentication required</span>
+        </div>
+
+        <div class="auth-security">
+          <span class="security-icon">◇</span>
+          <p>Your business information is private. Login is handled by secure authentication, not stored in this page.</p>
+        </div>
+
+        <p class="auth-copyright">© <span id="authYear"></span> ImportProfit AI</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <div id="appShell" class="app-shell hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">IP</div>
+        <div class="brand-name">
+          <strong>ImportProfit</strong>
+          <span>BUSINESS INTELLIGENCE</span>
+        </div>
+      </div>
+
+      <div class="workspace-label">WORKSPACE</div>
+
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">▦</span> Overview</button>
+        <button class="nav-item" data-page="agents"><span class="nav-icon">✳</span> AI Agents</button>
+        <button class="nav-item" data-page="website"><span class="nav-icon">↗</span> Website Manager</button>
+        <button class="nav-item" data-page="products"><span class="nav-icon">▤</span> Products</button>
+        <button class="nav-item" data-page="market"><span class="nav-icon">⌁</span> Market Intelligence</button>
+        <button class="nav-item" data-page="inventory"><span class="nav-icon">▦</span> Inventory</button>
+        <button class="nav-item" data-page="customers"><span class="nav-icon">♧</span> Customers</button>
+
+        <div class="nav-divider"></div>
+        <div class="workspace-label">FINANCIAL</div>
+
+        <button class="nav-item" data-page="finance"><span class="nav-icon">₹</span> Financial Advisor</button>
+        <button class="nav-item" data-page="imports"><span class="nav-icon">⇩</span> Import Costing</button>
+        <button class="nav-item" data-page="pricing"><span class="nav-icon">◈</span> Pricing Calculator</button>
+
+        <div class="nav-divider"></div>
+
+        <button class="nav-item" data-page="approvals"><span class="nav-icon">✓</span> Approval Center <span class="nav-count" id="approvalCount">0</span></button>
+        <button class="nav-item" data-page="activity"><span class="nav-icon">◷</span> Activity Log</button>
+        <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span> Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="system-status">
+          <span class="status-dot" id="systemDot"></span>
+          <div>
+            <strong id="systemStatusText">Checking system</strong>
+            <span id="systemStatusSub">Connecting</span>
+          </div>
+        </div>
+
+        <div class="profile">
+          <div class="profile-avatar" id="profileInitial">U</div>
+          <div class="profile-info">
+            <strong id="profileEmail">Account</strong>
+            <span>Owner</span>
+          </div>
+          <button class="profile-menu" id="logoutButton" title="Sign out" aria-label="Sign out">↪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb">
+          <span>Workspace</span>
+          <span class="breadcrumb-separator">/</span>
+          <strong id="currentSection">Overview</strong>
+        </div>
+        <div class="topbar-actions">
+          <span class="date-label" id="currentDate"></span>
+          <button class="icon-button" id="notificationButton" aria-label="Approval notifications">♧</button>
+          <button class="top-avatar" id="topAvatar" aria-label="Account">U</button>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="page active" id="page-overview">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">BUSINESS OVERVIEW</p>
+            <h1>Your business, <span>in perspective.</span></h1>
+            <p class="page-subtitle">Your financial position, operations and opportunities — all in one place.</p>
+          </div>
+          <button class="button button-primary" id="refreshDashboard"><span>↻</span> Refresh overview</button>
+        </div>
+
+        <section class="briefing-panel">
+          <div class="briefing-top">
+            <div class="briefing-label">
+              <div class="ai-symbol">✳</div>
+              <span>AI BUSINESS BRIEFING</span>
+              <span class="briefing-tag">OWNER REPORT</span>
+            </div>
+            <span class="briefing-date" id="briefingTime">No report yet</span>
+          </div>
+          <div class="briefing-content">
+            <h2 id="briefingTitle">Your business intelligence starts here.</h2>
+            <p id="briefingText">Connect your data and activate your agents to receive financial guidance, website insights, market opportunities and business recommendations.</p>
+          </div>
+          <div class="briefing-footer">
+            <span class="briefing-footnote">Insights based on your connected business data</span>
+            <button class="text-button" id="generateBriefing">Generate briefing ↗</button>
+          </div>
+        </section>
+
+        <section class="metrics-grid">
+          <article class="metric-card">
+            <div class="metric-header"><span>Total capital</span><span class="metric-symbol">₹</span></div>
+            <h2 id="totalCapital">₹0</h2>
+            <p class="metric-footnote">Available + invested</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-header"><span>Inventory value</span><span class="metric-symbol">▦</span></div>
+            <h2 id="inventoryValue">₹0</h2>
+            <p class="metric-footnote">Current stock at cost</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-header"><span>Revenue</span><span class="metric-symbol">↗</span></div>
+            <h2 id="revenue">₹0</h2>
+            <p class="metric-footnote">Recorded sales</p>
+          </article>
+          <article class="metric-card metric-highlight">
+            <div class="metric-header"><span>Net profit</span><span class="metric-symbol">＋</span></div>
+            <h2 id="netProfit">₹0</h2>
+            <p class="metric-footnote">Revenue − recorded costs</p>
+          </article>
+        </section>
+
+        <div class="section-heading">
+          <div><p class="eyebrow">INTELLIGENCE</p><h2>Your AI agents</h2></div>
+          <button class="text-button" data-goto="agents">Manage agents ↗</button>
+        </div>
+
+        <section class="agents-grid">
+          <article class="agent-card">
+            <div class="agent-card-top">
+              <div class="agent-icon website-icon">↗</div>
+              <span class="agent-status status-idle" id="websiteAgentStatus">Not configured</span>
+            </div>
+            <h3>Website Operations Agent</h3>
+            <p>Monitors your website, manages products you provide, studies market interest and handles routine customer enquiries.</p>
+            <div class="agent-capabilities"><span>Website health</span><span>Product listings</span><span>SEO</span><span>Market trends</span></div>
+            <button class="button button-outline agent-action" data-goto="website">Open website operations ↗</button>
+          </article>
+          <article class="agent-card">
+            <div class="agent-card-top">
+              <div class="agent-icon finance-icon">₹</div>
+              <span class="agent-status status-idle" id="financialAgentStatus">Not configured</span>
+            </div>
+            <h3>Financial Advisor Agent</h3>
+            <p>Analyses import costs, investment, selling prices, profit margins, cash flow, stock risks and pricing decisions.</p>
+            <div class="agent-capabilities"><span>Landed cost</span><span>Profit analysis</span><span>Pricing</span><span>Cash flow</span></div>
+            <button class="button button-outline agent-action" data-goto="finance">Open financial advisor ↗</button>
+          </article>
+        </section>
+
+        <section class="lower-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <div><p class="eyebrow">MARKET WATCH</p><h2>Opportunities & alerts</h2></div>
+              <button class="text-button" data-goto="market">View all ↗</button>
+            </div>
+            <div id="opportunitiesList" class="empty-state"><div class="empty-icon">⌁</div><strong>No market intelligence yet</strong><p>Market signals will appear when research is connected.</p></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header">
+              <div><p class="eyebrow">RECENT ACTIVITY</p><h2>Activity timeline</h2></div>
+              <button class="text-button" data-goto="activity">All activity ↗</button>
+            </div>
+            <div id="activityList" class="empty-state"><div class="empty-icon">◷</div><strong>No recorded activity</strong><p>Agent actions and business updates will be logged here.</p></div>
+          </article>
+        </section>
+
+        <section class="approval-strip">
+          <div class="approval-strip-icon">✓</div>
+          <div><h3>Approval center</h3><p>Important financial and business actions will wait for your authorization.</p></div>
+          <button class="button button-outline" data-goto="approvals">Review actions <span id="approvalButtonCount">0</span> ↗</button>
+        </section>
+      </section>
+
+      <!-- AGENTS -->
+      <section class="page" id="page-agents">
+        <div class="page-heading">
+          <div><p class="eyebrow">AUTOMATION CONTROL</p><h1>AI Agents</h1><p class="page-subtitle">Control the roles, status and permissions of your two business agents.</p></div>
+        </div>
+        <div class="agents-grid">
+          <article class="agent-card">
+            <div class="agent-card-top"><div class="agent-icon website-icon">↗</div><span class="agent-status status-idle" id="websiteStatusDetail">Not configured</span></div>
+            <h3>Website Operations Agent</h3>
+            <p>Product publishing, website monitoring, SEO, market research and customer enquiries.</p>
+            <div class="agent-capabilities"><span>Auto: monitoring</span><span>Auto: content drafts</span><span>Approval: major changes</span></div>
+            <button class="button button-outline" data-goto="website">Configure Website Agent</button>
+          </article>
+          <article class="agent-card">
+            <div class="agent-card-top"><div class="agent-icon finance-icon">₹</div><span class="agent-status status-idle" id="financeStatusDetail">Not configured</span></div>
+            <h3>Financial Advisor Agent</h3>
+            <p>Investment, import costing, prices, profit, cash flow, inventory value and financial risk analysis.</p>
+            <div class="agent-capabilities"><span>Auto: calculations</span><span>Auto: analysis</span><span>Approval: commitments</span></div>
+            <button class="button button-outline" data-goto="finance">Configure Financial Agent</button>
+          </article>
+        </section>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">PERMISSION MODEL</p><h2>Owner-controlled autonomy</h2></div></div>
+          <div class="permission-list">
+            <div class="permission-row"><span class="permission-dot safe"></span><div><strong>Automatic</strong><p>Monitoring, calculations, reports, product categorization, routine draft content.</p></div></div>
+            <div class="permission-row"><span class="permission-dot warning"></span><div><strong>Notify owner</strong><p>Website publishing under your rules, routine content changes and insights.</p></div></div>
+            <div class="permission-row"><span class="permission-dot danger"></span><div><strong>Approval required</strong><p>Purchases, commitments, refunds, price changes outside rules, destructive actions and policy changes.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEBSITE MANAGER -->
+      <section class="page" id="page-website">
+        <div class="page-heading">
+          <div><p class="eyebrow">DIGITAL OPERATIONS</p><h1>Website Manager</h1><p class="page-subtitle">Website health, product publishing, SEO and customer feedback.</p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">WEBSITE MONITOR</p><h2>Site status</h2></div></div>
+          <div class="form-grid">
+            <div class="field"><label for="businessWebsite">Your website URL</label><input id="businessWebsite" type="url" placeholder="https://yourbusiness.com"></div>
+            <button class="button button-primary" id="saveWebsite">Save website</button>
+            <button class="button button-outline" id="checkWebsite">Check website</button>
+          </div>
+          <div id="websiteResult" class="result-box hidden"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">PRODUCT LISTING STUDIO</p><h2>Prepare a product listing</h2></div></div>
+          <form id="productDraftForm">
+            <div class="form-grid">
+              <div class="field"><label for="productName">Product name *</label><input id="productName" required placeholder="e.g. 470µF 25V Capacitor"></div>
+              <div class="field"><label for="productCategory">Category</label><input id="productCategory" placeholder="Capacitors"></div>
+              <div class="field"><label for="productPrice">Selling price (₹)</label><input id="productPrice" type="number" min="0" step="0.01"></div>
+              <div class="field"><label for="productStock">Stock quantity</label><input id="productStock" type="number" min="0" step="1"></div>
+              <div class="field field-full"><label for="productSpecs">Verified specifications / notes</label><textarea id="productSpecs" rows="4" placeholder="Enter only verified specs, dimensions, voltage, part number, compatibility information..."></textarea></div>
+            </div>
+            <button class="button button-primary" type="submit">Save product draft</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section class="page" id="page-products">
+        <div class="page-heading">
+          <div><p class="eyebrow">PRODUCT CATALOG</p><h1>Products</h1><p class="page-subtitle">Manage only the products you supply. AI can assist with listing preparation.</p></div>
+          <button class="button button-primary" data-goto="website">＋ Add product</button>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Product catalog</h2><button class="text-button" id="reloadProducts">Refresh ↻</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody>
+        </div>
+      </section>
+
+      <!-- MARKET -->
+      <section class="page" id="page-market">
+        <div class="page-heading">
+          <div><p class="eyebrow">RESEARCH & SIGNALS</p><h1>Market Intelligence</h1><p class="page-subtitle">Research product interest, public competitor listings and market opportunities.</p></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">RESEARCH REQUEST</p><h2>Ask for market research</h2></div></div>
+          <form id="marketForm">
+            <div class="field"><label for="marketQuery">What do you want to research?</label><textarea id="marketQuery" rows="3" placeholder="e.g. Which laptop repair components are trending in Chennai? Compare popular capacitor types..."></textarea></div>
+            <button class="button button-primary" type="submit">Submit research request ↗</button>
+          </form>
+          <div id="marketResult" class="result-box hidden"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Market reports</h2></div>
+          <div id="marketReports" class="empty-state"><div class="empty-icon">⌁</div><strong>No reports yet</strong><p>Research reports will appear here once the AI service is connected.</p></div>
+        </div>
+      </section>
+
+      <!-- INVENTORY -->
+      <section class="page" id="page-inventory">
+        <div class="page-heading">
+          <div><p class="eyebrow">STOCK CONTROL</p><h1>Inventory</h1><p class="page-subtitle">Stock value, movement, low-stock alerts and reorder guidance.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Inventory snapshot</h2></div>
+          <div class="metrics-grid compact-metrics">
+            <article class="metric-card"><div class="metric-header">Total stock items</div><h2 id="stockItemCount">0</h2></article>
+            <article class="metric-card"><div class="metric-header">Total quantity</div><h2 id="stockTotalQuantity">0</h2></article>
+            <article class="metric-card"><div class="metric-header">Stock value</div><h2 id="stockTotalValue">₹0</h2></article>
+            <article class="metric-card"><div class="metric-header">Low stock items</div><h2 id="lowStockCount">0</h2></article>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Quantity</th><th>Unit cost</th><th>Total value</th></tr></thead><tbody id="inventoryTable"><tr><td colspan="5" class="table-empty">Inventory is empty.</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section class="page" id="page-customers">
+        <div class="page-heading">
+          <div><p class="eyebrow">CUSTOMER RELATIONSHIPS</p><h1>Customers</h1><p class="page-subtitle">Enquiries, feedback, product requests and customer history.</p></div>
+          <button class="button button-primary" id="addCustomerButton">＋ Add customer</button>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Customer records</h2></div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Business</th><th>Email / phone</th><th>Notes</th></tr></thead><tbody id="customersTable"><tr><td colspan="4" class="table-empty">No customer records.</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- FINANCE -->
+      <section class="page" id="page-finance">
+        <div class="page-heading">
+          <div><p class="eyebrow">FINANCIAL INTELLIGENCE</p><h1>Financial Advisor</h1><p class="page-subtitle">Ask questions about your business finances and receive data-backed guidance.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">AI FINANCIAL GUIDANCE</p><h2>Talk to your financial advisor</h2></div></div>
+          <div class="chat-messages" id="financeChat">
+            <div class="chat-message ai-message"><div class="chat-avatar">₹</div><div class="chat-bubble"><strong>Financial Advisor</strong><p>Hi. I can help analyze import costs, pricing, profit, cash flow and inventory risk. Once your financial data is connected, my recommendations can be based on your actual records.</p></div></div>
+          </div>
+          <form id="financeChatForm" class="chat-form">
+            <textarea id="financeQuestion" rows="2" placeholder="Ask about your investment, pricing, margins, cash flow..." required></textarea>
+            <button class="button button-primary" type="submit">Send ↗</button>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Financial overview</h2><button class="text-button" data-goto="imports">Add import costs ↗</button></div>
+          <div class="finance-summary-grid">
+            <div class="summary-item"><span>Total import costs</span><strong id="financeImportCost">₹0</strong></div>
+            <div class="summary-item"><span>Sales revenue</span><strong id="financeSales">₹0</strong></div>
+            <div class="summary-item"><span>Expenses recorded</span><strong id="financeExpenses">₹0</strong></div>
+            <div class="summary-item"><span>Profit recorded</span><strong id="financeProfit">₹0</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IMPORT COSTING -->
+      <section class="page" id="page-imports">
+        <div class="page-heading">
+          <div><p class="eyebrow">IMPORT COSTS</p><h1>Import costing</h1><p class="page-subtitle">Calculate actual landed cost, including purchase, freight, duties and local transport.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">LANDED COST CALCULATOR</p><h2>Calculate your total investment</h2></div></div>
+          <form id="importCostForm">
+            <div class="form-grid">
+              <div class="field"><label for="importName">Import / product name</label><input id="importName" placeholder="e.g. Capacitor batch November"></div>
+              <div class="field"><label for="importQuantity">Total units</label><input id="importQuantity" type="number" min="1" required placeholder="1000"></div>
+              <div class="field"><label for="purchaseCost">Supplier purchase cost (₹)</label><input id="purchaseCost" type="number" min="0" step="0.01" required placeholder="20000"></div>
+              <div class="field"><label for="internationalShipping">International shipping (₹)</label><input id="internationalShipping" type="number" min="0" step="0.01" value="0"></div>
+              <div class="field"><label for="customsCost">Customs / duties / taxes (₹)</label><input id="customsCost" type="number" min="0" step="0.01" value="0"></div>
+              <div class="field"><label for="localTransport">Local transportation (₹)</label><input id="localTransport" type="number" min="0" step="0.01" value="0"></div>
+              <div class="field"><label for="otherImportCost">Other costs (₹)</label><input id="otherImportCost" type="number" min="0" step="0.01" value="0"></div>
+            </div>
+            <button class="button button-primary" type="submit">Calculate landed cost</button>
+          </form>
+          <div id="importCostResult" class="result-box hidden"></div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section class="page" id="page-pricing">
+        <div class="page-heading">
+          <div><p class="eyebrow">PRICING INTELLIGENCE</p><h1>Pricing calculator</h1><p class="page-subtitle">Compare selling prices, gross profit, margin and bulk discounts.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><div><p class="eyebrow">PRICE SIMULATION</p><h2>Explore selling prices</h2></div></div>
+          <form id="pricingForm">
+            <div class="form-grid">
+              <div class="field"><label for="priceUnitCost">Landed cost per unit (₹)</label><input id="priceUnitCost" type="number" min="0" step="0.01" required placeholder="29"></div>
+              <div class="field"><label for="priceQuantity">Units to sell</label><input id="priceQuantity" type="number" min="1" required placeholder="1000"></div>
+              <div class="field"><label for="sellingPrice">Selling price per unit (₹)</label><input id="sellingPrice" type="number" min="0" step="0.01" required placeholder="45"></div>
+              <div class="field"><label for="additionalSellingCost">Extra selling costs per unit (₹)</label><input id="additionalSellingCost" type="number" min="0" step="0.01" value="0"></div>
+            </div>
+            <button class="button button-primary" type="submit">Analyze price</button>
+          </form>
+          <div id="pricingResult" class="result-box hidden"></div>
+          <div class="table-wrap" id="priceScenarioWrap">
+            <table><thead><tr><th>Selling price</th><th>Profit / unit</th><th>Total profit</th><th>Margin</th><th>Markup</th></tr></thead><tbody id="priceScenarioTable"><tr><td colspan="5" class="table-empty">Enter costs to generate scenarios.</td></tr></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- APPROVALS -->
+      <section class="page" id="page-approvals">
+        <div class="page-heading">
+          <div><p class="eyebrow">OWNER CONTROL</p><h1>Approval Center</h1><p class="page-subtitle">Review important actions that require your authorization.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Pending decisions</h2></div>
+          <div id="approvalList" class="empty-state"><div class="empty-icon">✓</div><strong>No pending approvals</strong><p>When an agent proposes a significant action, it will appear here for your decision.</p></div>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="page" id="page-activity">
+        <div class="page-heading">
+          <div><p class="eyebrow">AUDIT TRAIL</p><h1>Activity Log</h1><p class="page-subtitle">A record of business changes, automated actions and decisions.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Recent events</h2><button class="text-button" id="reloadActivity">Refresh ↻</button></div>
+          <div id="fullActivityList" class="empty-state"><div class="empty-icon">◷</div><strong>No activity recorded</strong><p>Business events and agent actions will appear here.</p></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="page-heading">
+          <div><p class="eyebrow">SYSTEM CONFIGURATION</p><h1>Settings</h1><p class="page-subtitle">Account, security, connections and agent permissions.</p></div>
+          </div>
+        <div class="panel">
+          <div class="panel-header"><h2>System connection status</h2></div>
+          <div class="settings-list">
+            <div class="settings-row"><div><strong>Supabase authentication</strong><p>Authentication and private database access.</p></div><span id="supabaseStatus" class="status-pill">Not connected</span></div>
+            <div class="settings-row"><div><strong>Backend API</strong><p>AI agents, calculations, and secure operations.</p></div><span id="backendStatus" class="status-pill">Not connected</span></div>
+            <div class="settings-row"><div><strong>Website agent</strong><p>Monitoring, products, SEO, research and support.</p></div><span class="status-pill">Not configured</span></div>
+            <div class="settings-row"><div><strong>Financial agent</strong><p>Import costs, pricing, cash flow and risk.</p></div><span class="status-pill">Not configured</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Autonomy & safety</h2></div>
+          <div class="settings-list">
+            <div class="settings-row"><div><strong>Emergency stop</strong><p>Stop agent operations immediately.</p></div><button class="button button-danger" id="emergencyStop">Stop agents</button></div>
+            <div class="settings-row"><div><strong>Agent permissions</strong><p>Important actions require owner approval by default.</p></div><button class="button button-outline" data-goto="agents">Review permissions</button></div>
+            <div class="settings-row"><div><strong>Sign out</strong><p>End this account session.</p></div><button class="button button-outline" id="settingsLogout">Sign out</button></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="main-footer">
+        <span>IMPORTPROFIT AI <span class="footer-dot">•</span> BUSINESS COMMAND DESK</span>
+        <span>Private workspace <span class="footer-dot">•</span> Financial decisions remain yours</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header"><h2 id="modalTitle">Add customer</h2><button class="modal-close" id="modalClose" aria-label="Close dialog">×</button></div>
+      <form id="customerForm">
+        <div class="field"><label for="customerName">Customer name *</label><input id="customerName" required></div>
+        <div class="field"><label for="customerBusiness">Business name</label><input id="customerBusiness"></div>
+        <div class="field"><label for="customerContact">Email or phone</label><input id="customerContact"></div>
+        <div class="field"><label for="customerNotes">Notes</label><textarea id="customerNotes" rows="3"></textarea></div>
+        <button class="button button-primary" type="submit">Save customer</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="APP.JS"></script>
+</body>
+</html>
