@@ -141,6 +141,109 @@ td{padding:13px 12px;border-bottom:1px solid #F0F0EB}
  .form-grid,.product-tools{grid-template-columns:1fr}
 }
 @media(max-width:450px){.metrics{grid-template-columns:1fr 1fr}.metric-value{font-size:22px}.card{padding:15px}}
+
+/* ==========================================================
+   STOCKLY-INSPIRED DARK COMMAND CENTER — IMPORTPROFIT AI
+   Visual-only refresh. Existing auth, API and data handlers stay intact.
+   ========================================================== */
+:root{
+ --paper:#090a0e;--white:#111319;--ink:#f3f4f7;--forest:#f4b544;
+ --green:#242630;--orange:#f4b544;--muted:#9297a5;--line:#292d37;
+ --red:#f07878;--shadow:0 16px 45px rgba(0,0,0,.28);
+}
+html,body{background:#090a0e!important;color:#f3f4f7}
+body{font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 48% -18%,#20212a 0, #0a0b10 52%) fixed}
+h1,h2,h3,h4{color:#f5f5f7}
+#app{background:transparent;min-height:100vh}
+.sidebar{
+ position:sticky;top:0;left:auto;right:auto;width:100%;height:76px;
+ min-height:76px;bottom:auto;z-index:30;overflow-x:auto;overflow-y:hidden;
+ background:rgba(12,13,18,.94);backdrop-filter:blur(18px);
+ border:0;border-bottom:1px solid #252832;padding:0 3.5%;
+ display:flex;flex-direction:row;align-items:center;gap:8px;
+ scrollbar-width:none;white-space:nowrap
+}
+.sidebar::-webkit-scrollbar{display:none}
+.sidebar .brand{padding:0 18px 0 0;min-width:max-content;color:#f5f5f7;font-size:17px}
+.brand-mark{background:#f4b544;color:#171717;border-radius:10px;width:34px;height:34px;font-size:15px}
+.nav-label,.sidebar-bottom,.sidebar .nav-btn.subnav{display:none!important}
+.nav-btn{
+ display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;width:auto;
+ padding:10px 15px;margin:0;border:1px solid transparent;border-radius:999px;
+ color:#c4c7d0;font-size:12px;background:transparent
+}
+.nav-btn:hover{background:#1a1d25;color:#fff}
+.nav-btn.active{background:#282b35;border-color:#373b47;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.025)}
+.nav-icon{font-size:14px;color:#f4b544}
+.main{margin:0 auto;padding:28px clamp(18px,4vw,58px) 60px;max-width:1600px}
+.topbar{
+ height:58px;margin:0 0 28px;padding:0 0 18px;border-bottom:1px solid #242731;
+ display:flex;align-items:center
+}
+.topbar h1{font-size:25px;font-weight:750;letter-spacing:-.8px}
+.topbar p{color:#8f95a3;font-size:12px}
+.user-pill{background:#171a22;border:1px solid #303440;color:#e8e9ee;padding:6px 12px}
+.avatar{background:#f4b544;color:#171717}
+.card,.modal{
+ background:linear-gradient(145deg,#171a22,#111319);
+ border:1px solid #2b2f3a;border-radius:17px;color:#f2f3f6;
+ box-shadow:0 10px 32px rgba(0,0,0,.2)
+}
+.metric-title,.metric-foot,.panel-sub,.trend-month{color:#9298a7}
+.metric-value{color:#fff;font-size:29px;letter-spacing:-1px}
+.section-head{margin:30px 0 15px}
+.section-head h2{font-size:18px;color:#f5f5f7}
+.primary{background:#f4b544;color:#171717;border-radius:999px}
+.primary:hover{background:#ffd078}
+.secondary,.agent-select,.action-card{
+ background:#191c24;border:1px solid #303440;color:#e8eaf0;border-radius:999px
+}
+.action-card{border-radius:14px}
+.action-card:hover,.secondary:hover{border-color:#f4b544}
+.action-card small{color:#9298a7}
+table{color:#e9eaf0}
+th{color:#9da3b1;border-color:#303440}
+td{border-color:#252a34}
+.status{background:#25372d;color:#a8e0b7}
+.status.pending{background:#40301d;color:#f5c77d}
+.status.rejected{background:#402326;color:#f2a2a2}
+.field input,.field select,.field textarea,.chat-input input{
+ background:#0d1016;border:1px solid #333844;color:#f5f6f8;border-radius:10px
+}
+.field label{color:#c9ccd4}
+.chat-box{background:#0c0f15;border-color:#2b303a}
+.message.agent{background:#1b1e27;border-color:#303541;color:#eceef2}
+.message.user{background:#76521a;color:#fff}
+.result-box,.agent-status{background:#222a25;color:#d6e9d9}
+.toast{background:#f4b544;color:#171717}
+.modal-back{background:rgba(0,0,0,.72)}
+.login-left{background:#0d1016}
+.login-card h1{color:#f5f6f8}
+.login-card p{color:#9ca2af}
+.login-art{background:#151922}
+.login-art h2{color:#f7f7f8}
+.login-art p{color:#aeb5c2}
+.login-card .field input{background:#151922;color:#fff;border-color:#303541}
+.login-card .brand{color:#fff}
+@media(max-width:800px){
+ .sidebar{height:68px;min-height:68px;padding:0 12px;gap:4px}
+ .sidebar .brand{padding-right:8px;font-size:14px}
+ .sidebar .brand-mark{width:30px;height:30px}
+ .nav-btn{padding:9px 12px;font-size:11px}
+ .main{padding:20px 14px 42px}
+ .topbar{margin-bottom:20px}
+ .topbar h1{font-size:21px}
+ .user-pill{font-size:11px}
+}
+@media(max-width:450px){
+ .sidebar{gap:2px}
+ .sidebar .brand{font-size:0;gap:0}
+ .sidebar .brand-mark{margin-right:6px}
+ .nav-btn{padding:8px 10px}
+ .metrics{grid-template-columns:1fr 1fr}
+ .metric-value{font-size:21px}
+}
+
 </style>
 </head>
 <body>
